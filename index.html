@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>정보 학습실 — 고등학교 정보 학습 SaaS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=Pretendard:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#4a4458;
+    --ink-soft:#6b6379;
+    --focus-ring:#1a5fa8;
+    --paper:#fffaf6;
+    --paper-deep:#fff2ea;
+    --card:#ffffff;
+    /* pastel rainbow palette */
+    --pink:#FFB3BA;      --pink-strong:#E85D77;      --pink-soft:#FFE9EC;
+    --peach:#FFDFBA;      --peach-strong:#E8A657;     --peach-soft:#FFF3E3;
+    --yellow:#FFFFBA;      --yellow-strong:#D6B92E;    --yellow-soft:#FFFDE8;
+    --green:#BAFFC9;      --green-strong:#2F9457;     --green-soft:#E8FFEE;
+    --blue:#BAE1FF;      --blue-strong:#2E6B9E;      --blue-soft:#E7F5FF;
+    /* semantic aliases (kept for compatibility) */
+    --accent:var(--blue-strong);
+    --accent-soft:var(--blue-soft);
+    --amber:var(--peach-strong);
+    --amber-soft:var(--peach-soft);
+    --rose:var(--pink-strong);
+    --rose-soft:var(--pink-soft);
+    --border:#f1e4ee;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Pretendard', -apple-system, 'Malgun Gothic', sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.serif{font-family:'Noto Serif KR', serif;}
+  code, .mono{font-family:'JetBrains Mono', monospace;}
+  button{font-family:inherit;cursor:pointer;}
+
+  /* ===== accessibility helpers ===== */
+  .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+    clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+  .skip-link{
+    position:absolute;left:12px;top:-60px;background:var(--ink);color:#fff;padding:10px 16px;
+    border-radius:8px;z-index:200;font-size:13px;font-weight:700;text-decoration:none;transition:top .15s ease;
+  }
+  .skip-link:focus{top:12px;}
+  :focus-visible{outline:3px solid var(--focus-ring);outline-offset:2px;border-radius:4px;}
+  button:focus-visible, a:focus-visible, input:focus-visible, [tabindex]:focus-visible{
+    outline:3px solid var(--focus-ring);outline-offset:2px;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important; animation:none !important;}
+  }
+
+  /* ===== layout ===== */
+  .shell{
+    display:flex;
+    min-height:100vh;
+  }
+  .main-col{flex:1; min-width:0; display:flex; flex-direction:column;}
+  @media(min-width:901px){
+    .shell.sidebar-collapsed .sidebar{
+      width:0; padding-left:0; padding-right:0; border-right-color:transparent; opacity:0; pointer-events:none;
+    }
+  }
+  @media(max-width:900px){
+    .sidebar{
+      position:fixed; inset:0 auto 0 0; width:280px; z-index:40;
+      transform:translateX(-100%); transition:transform .25s ease;
+    }
+    .sidebar.open{transform:translateX(0);}
+    .scrim{display:none; position:fixed; inset:0; background:rgba(28,34,48,.4); z-index:30;}
+    .scrim.show{display:block;}
+  }
+
+  /* ===== sidebar ===== */
+  .sidebar{
+    width:280px;flex:none;
+    background:#fffdfb;
+    color:var(--ink);
+    padding:16px 14px 20px;
+    display:flex; flex-direction:column; gap:14px;
+    overflow-y:auto; overflow-x:hidden;
+    border-right:1px solid var(--border);
+    transition:width .22s ease, padding .22s ease, opacity .18s ease, border-color .22s ease;
+  }
+
+  /* -- 로고 (이미지+텍스트 한 세트, 클릭하면 홈으로) -- */
+  .side-banner{
+    display:flex;flex-direction:column;align-items:center;gap:7px;padding:12px 14px;border-radius:12px;
+    border:1px solid var(--border);width:100%;background:#fff;
+    transition:box-shadow .12s ease, transform .12s ease;
+  }
+  .side-banner:hover{box-shadow:0 4px 12px rgba(74,68,88,.12);transform:translateY(-1px);}
+  .side-banner img{display:block;max-width:100%;height:auto;}
+  .side-banner-text{font-size:11px;font-weight:700;color:var(--ink-soft);text-align:center;letter-spacing:.01em;}
+
+  /* -- 전체 메뉴 / 한눈에 핵심 보기 버튼 -- */
+  .menu-row{display:flex;gap:6px;}
+  .menu-all-btn{
+    display:flex;align-items:center;justify-content:center;gap:6px;flex:1;
+    background:var(--ink);color:#fff;border:none;border-radius:10px;padding:11px 6px;
+    font-weight:700;font-size:12.5px;
+  }
+  .menu-all-btn:hover{background:#332f3d;}
+  .menu-all-btn.active{box-shadow:0 0 0 3px var(--blue-soft) inset, 0 0 0 2px var(--blue-strong);}
+  .menu-all-btn.secondary{background:#fff;color:var(--ink);border:1.5px solid var(--border);}
+  .menu-all-btn.secondary:hover{background:var(--paper-deep);}
+  .menu-all-btn.secondary.active{background:var(--yellow-soft);border-color:var(--yellow-strong);box-shadow:0 0 0 2px var(--yellow-strong);}
+
+  /* -- 단원 섹션 -- */
+  .unit-section{margin-bottom:6px;}
+  .unit-section-head{display:flex;align-items:center;gap:9px;padding:10px 4px 6px;}
+  .unit-badge{
+    width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+    font-family:'Noto Serif KR',serif;font-weight:800;font-size:12px;color:var(--ink);flex:none;
+  }
+  .unit-section-title{flex:1;font-size:12.5px;font-weight:700;color:var(--ink);}
+  .unit-section-count{font-size:10.5px;color:var(--ink-soft);font-variant-numeric:tabular-nums;}
+  .unit-mini-track{height:4px;border-radius:3px;background:rgba(74,68,88,.1);margin:0 4px 9px 39px;overflow:hidden;}
+  .unit-mini-fill{height:100%;border-radius:3px;}
+
+  /* -- 챕터 카드 -- */
+  .chapter-list{list-style:none;margin:0 0 8px;padding:0;}
+  .chapter-item{margin-bottom:5px;}
+  .chapter-card{
+    width:100%;display:flex;align-items:center;gap:10px;text-align:left;
+    background:#fff;border:1px solid var(--border);border-left:4px solid transparent;
+    border-radius:10px;padding:8px 10px 8px 8px;font-size:12.6px;color:var(--ink);
+  }
+  .chapter-card:hover{background:var(--paper-deep);}
+  .chapter-card.active{font-weight:700;box-shadow:0 2px 8px rgba(74,68,88,.1);}
+  .chapter-dot{
+    width:6px;height:6px;border-radius:50%;background:#d8cee0;flex:none;margin-left:2px;
+  }
+  .chapter-dot.done{background:var(--green-strong);}
+  .chapter-card-text{flex:1;line-height:1.3;}
+  .chapter-card-done{
+    font-size:9.5px;font-weight:800;color:#1c6e42;background:var(--green-soft);
+    border-radius:999px;padding:2px 7px;flex:none;white-space:nowrap;
+  }
+
+  .sidebar-foot{
+    margin-top:auto;padding:12px 10px 2px;border-top:1px solid var(--border);
+    font-size:11px;color:var(--ink-soft);
+  }
+
+  /* ===== topbar ===== */
+  .topbar{
+    position:sticky;top:0;z-index:20;
+    background:var(--paper);border-bottom:1px solid var(--border);
+    padding:14px 22px;display:flex;align-items:center;gap:14px;
+    backdrop-filter:blur(6px);
+  }
+  .hamburger{
+    display:flex;align-items:center;justify-content:center;flex:none;
+    background:none;border:1px solid var(--border);border-radius:8px;padding:8px 10px;
+    font-size:15px;color:var(--ink);
+  }
+  .hamburger:hover{background:var(--paper-deep);}
+  .search-wrap{position:relative;flex:1;max-width:420px;}
+  .search-input{
+    width:100%;padding:9px 12px 9px 34px;border-radius:10px;border:1px solid var(--border);
+    background:#fff;font-size:13.5px;color:var(--ink);
+  }
+  .search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;color:#9aa0ac;}
+  .search-results{
+    position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border:1px solid var(--border);
+    border-radius:10px;box-shadow:0 12px 28px rgba(28,34,48,.14);max-height:320px;overflow-y:auto;z-index:25;
+  }
+  .search-result-item{padding:10px 14px;border-bottom:1px solid var(--border);font-size:12.5px;}
+  .search-result-item:last-child{border-bottom:none;}
+  .search-result-item b{display:block;font-size:13px;margin-bottom:2px;}
+  .search-result-item .tag{color:var(--accent);font-size:11px;font-weight:600;}
+  .search-result-item button{background:none;border:none;color:var(--ink-soft);text-decoration:underline;font-size:11.5px;padding:0;margin-top:4px;}
+
+  .circuit{display:flex;align-items:center;gap:6px;margin-left:auto;}
+  .circuit-node{
+    width:30px;height:30px;border-radius:9px;border:2px solid var(--border);
+    display:flex;align-items:center;justify-content:center;font-family:'Noto Serif KR',serif;
+    font-weight:700;font-size:12px;color:var(--ink);background:#fff;position:relative;
+    transition:background .2s ease, border-color .2s ease;
+  }
+  .circuit-line{width:14px;height:2px;background:var(--border);}
+  .overall-pct{font-size:12px;color:var(--ink-soft);margin-left:8px;white-space:nowrap;}
+
+  /* ===== content ===== */
+  .content{padding:26px 30px 60px;max-width:920px;}
+  .content:focus{outline:none;}
+  .crumb{font-size:12px;color:var(--ink-soft);margin-bottom:6px;letter-spacing:.02em;}
+  .chapter-title{font-size:26px;font-weight:700;margin:0 0 4px;}
+  .chapter-sub{color:var(--ink-soft);font-size:14px;margin:0 0 18px;}
+
+  .chapter-head-row{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+
+  .complete-row{display:flex;align-items:center;gap:10px;margin-bottom:22px;}
+  .complete-toggle{
+    display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border);
+    border-radius:999px;padding:7px 14px;font-size:12.5px;font-weight:600;color:var(--ink-soft);
+  }
+  .complete-toggle.on{background:var(--green-soft);border-color:var(--green-strong);color:#1c6e42;}
+  .quiz-btn{
+    background:var(--ink);color:#fff;border:none;border-radius:999px;padding:9px 18px;
+    font-size:12.5px;font-weight:600;
+  }
+
+  .card{
+    background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+    padding:0;margin-bottom:12px;overflow:hidden;
+  }
+  .card summary{
+    list-style:none;cursor:pointer;padding:15px 18px;display:flex;align-items:center;gap:10px;
+    font-weight:600;font-size:14.5px;
+  }
+  .card summary::-webkit-details-marker{display:none;}
+  .card-q-text{flex:1;}
+  .card summary::after{
+    content:"▸";margin-left:8px;flex:none;color:var(--ink-soft);font-size:12px;
+  }
+  .card[open] summary::after{content:"▾";}
+  .qa-badge{
+    flex:none;width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+    font-size:12px;font-weight:800;
+  }
+  .qa-badge.q{background:var(--blue-soft);color:var(--blue-strong);}
+  .qa-badge.a{background:var(--green-soft);color:#1c6e42;}
+  .qa-check{
+    flex:none;width:25px;height:25px;border-radius:50%;border:1.5px solid var(--border);
+    background:#fff;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:900;
+    color:#1c6e42;
+  }
+  .qa-check:hover{border-color:var(--green-strong);}
+  .qa-check.checked{background:var(--green-soft);border-color:var(--green-strong);}
+  .card-body{
+    padding:0 18px 18px 18px;font-size:13.8px;line-height:1.75;color:var(--ink-soft);
+    display:flex;align-items:flex-start;gap:10px;
+  }
+  .card-body ul{margin:6px 0;padding-left:18px;}
+  .card-body code{background:var(--paper-deep);padding:1px 6px;border-radius:5px;font-size:12.5px;color:var(--ink);}
+
+  /* ===== book reader (page-turning body content) ===== */
+  .book-reader{margin-bottom:22px;}
+  .book-page{
+    background:#fffdfa;border:1px solid var(--border);border-radius:16px;
+    padding:34px 38px;box-shadow:0 6px 22px rgba(74,68,88,.09);position:relative;
+    min-height:280px;
+  }
+  .book-page::before{
+    content:"";position:absolute;top:0;left:0;bottom:0;width:5px;border-radius:16px 0 0 16px;
+    background:linear-gradient(180deg, var(--accent-strong, var(--blue-strong)), var(--accent, var(--blue)));
+  }
+  .bp-kicker{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--ink-soft);text-transform:uppercase;margin-bottom:10px;}
+  .bp-title{font-family:'Noto Serif KR',serif;font-size:20px;font-weight:800;color:var(--ink);margin:0 0 16px;}
+  .bp-body{font-size:14.5px;line-height:1.95;color:var(--ink);}
+  .bp-body p{margin:0 0 14px;}
+  .bp-body p:last-child{margin-bottom:0;}
+  .bp-body ul{margin:0 0 14px;padding-left:22px;}
+  .bp-body li{margin-bottom:8px;line-height:1.8;}
+  .bp-body code{background:var(--paper-deep);padding:1px 6px;border-radius:5px;font-size:13px;}
+
+  .book-nav{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;
+    position:sticky;bottom:14px;z-index:5;
+    background:#fffdfa;border:1px solid var(--border);border-radius:999px;
+    padding:10px 16px;box-shadow:0 6px 18px rgba(74,68,88,.14);
+  }
+  .bp-btn{
+    background:#fff;border:1.5px solid var(--border);border-radius:999px;padding:9px 16px;
+    font-size:12.5px;font-weight:700;color:var(--ink);
+  }
+  .bp-btn:hover:not(:disabled){background:var(--paper-deep);}
+  .bp-btn:disabled{opacity:.35;cursor:default;}
+  .bp-indicator{font-size:12.5px;color:var(--ink-soft);font-variant-numeric:tabular-nums;font-weight:600;}
+  .bp-dots{display:flex;gap:5px;justify-content:center;margin-top:12px;}
+  .bp-dot{width:7px;height:7px;border-radius:50%;background:var(--border);border:none;padding:0;}
+  .bp-dot.current{background:var(--blue-strong);width:18px;border-radius:4px;}
+
+  /* ===== quiz session (separated from concept notes) ===== */
+  .quiz-session{
+    margin-top:24px;padding:20px;border-radius:var(--radius);
+    background:linear-gradient(120deg, var(--blue-soft), var(--green-soft));
+    border:1px solid var(--border);
+    display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  }
+  .qs-head{display:flex;align-items:center;gap:12px;}
+  .qs-icon{font-size:26px;flex:none;}
+  .qs-title{font-size:15px;font-weight:800;color:var(--ink);}
+  .qs-sub{font-size:12.5px;color:var(--ink-soft);}
+  .quiz-session.qa-session{background:linear-gradient(120deg, var(--peach-soft), var(--yellow-soft));margin-top:14px;}
+  .reading-hint{
+    margin-top:16px;padding:13px 16px;border-radius:12px;background:var(--paper-deep);
+    border:1px dashed var(--border);font-size:12.5px;color:var(--ink-soft);text-align:center;
+  }
+
+  /* ===== key summary box ===== */
+  .summary-box{border-radius:var(--radius);padding:16px 18px;margin-bottom:20px;border:1px solid var(--border);}
+  .summary-box .sb-head{display:flex;align-items:center;gap:8px;font-weight:800;font-size:13.5px;margin-bottom:9px;color:var(--ink);}
+  .summary-box .sb-head .badge{
+    font-size:10px;font-weight:800;background:rgba(74,68,88,.08);color:var(--ink);
+    border-radius:999px;padding:2px 9px;letter-spacing:.03em;
+  }
+  .summary-box ul{margin:0;padding-left:20px;}
+  .summary-box li{font-size:13.3px;line-height:1.75;color:var(--ink);margin-bottom:5px;}
+  .summary-box li:last-child{margin-bottom:0;}
+
+  /* ===== quiz ===== */
+  .quiz-q{background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;margin-bottom:14px;}
+  .quiz-q .qn{font-size:11px;color:var(--accent);font-weight:700;margin-bottom:6px;}
+  .quiz-q .qt{font-size:14.5px;font-weight:600;margin-bottom:12px;}
+  .opt{
+    display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid var(--border);
+    border-radius:9px;margin-bottom:7px;font-size:13.3px;background:#fdfcf9;
+  }
+  .opt:hover{border-color:var(--accent);}
+  .opt input{accent-color:var(--accent);}
+  .opt.correct{background:var(--green-soft);border-color:var(--green-strong);font-weight:600;}
+  .opt.wrong{background:var(--pink-soft);border-color:var(--pink-strong);}
+  .explain{font-size:12.5px;color:var(--ink-soft);background:var(--paper-deep);border-radius:8px;padding:9px 12px;margin-top:6px;display:none;}
+  .explain.show{display:block;}
+  .quiz-actions{display:flex;align-items:center;gap:12px;margin:18px 0 6px;}
+  .grade-btn{background:var(--ink);color:#fff;border:none;border-radius:999px;padding:10px 20px;font-weight:700;font-size:13px;}
+  .score-badge{font-size:13px;font-weight:700;color:var(--ink);background:var(--amber-soft);border-radius:999px;padding:8px 16px;display:none;}
+  .score-badge.show{display:inline-block;}
+
+  /* ===== home: grid layout ===== */
+  .home-hero{margin-bottom:18px;}
+  .home-hero h1{font-size:27px;margin:0 0 8px;}
+  .home-hero p{color:var(--ink-soft);font-size:14.5px;max-width:600px;line-height:1.7;margin:0;}
+
+  /* ===== 퀴즈 모아 풀기: 챕터 필터 ===== */
+  .unit-filter-row{margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid var(--border);}
+  .unit-filter-actions{display:flex;gap:6px;margin-bottom:10px;}
+  .unit-filter-btn{
+    background:none;border:1px solid var(--border);border-radius:999px;padding:6px 12px;
+    font-size:11.5px;font-weight:700;color:var(--ink-soft);
+  }
+  .unit-filter-btn:hover{background:var(--paper-deep);color:var(--ink);}
+  .chapter-filter-chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .unit-check-chip{
+    display:flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--border);
+    border-radius:999px;padding:6px 12px 6px 8px;font-size:12px;font-weight:700;color:var(--ink-soft);
+  }
+  .unit-check-chip input{accent-color:var(--blue-strong);}
+  .unit-check-chip.checked{color:var(--ink);background:var(--paper-deep);}
+  .ucc-dot{
+    width:18px;height:18px;border-radius:6px;display:flex;align-items:center;justify-content:center;
+    font-family:'Noto Serif KR',serif;font-weight:800;font-size:9.5px;color:var(--ink);flex:none;
+  }
+  .home-lead{font-size:14px;color:var(--ink-soft);line-height:1.6;margin:0 0 18px;max-width:640px;}
+
+  .unit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px;}
+  .unit-card{
+    background:#fff;border:1px solid var(--border);border-radius:var(--radius);padding:18px;
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .unit-card .uh{display:flex;align-items:center;gap:10px;}
+  .unit-card .roman{
+    font-family:'Noto Serif KR',serif;font-size:22px;font-weight:700;color:var(--ink);
+    width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 2px 6px rgba(74,68,88,.12);flex:none;
+  }
+  .unit-card .ut{font-size:15px;font-weight:700;}
+  .unit-card .ud{font-size:12.5px;color:var(--ink-soft);line-height:1.6;}
+  .bar-track{height:6px;border-radius:4px;background:var(--paper-deep);overflow:hidden;}
+  .bar-fill{height:100%;border-radius:4px;}
+  .unit-card .pct{font-size:11.5px;color:var(--ink-soft);}
+
+  .unit-card-chapters{display:flex;flex-direction:column;gap:7px;margin-top:2px;}
+  .ucc-btn{
+    display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;
+    background:#fff;border:1.5px solid var(--border);border-radius:10px;padding:10px 13px;
+    font-size:12.8px;font-weight:700;color:var(--ink);
+  }
+  .ucc-btn:hover{background:var(--paper-deep);border-color:var(--accent);}
+  .ucc-mark{font-size:12px;flex:none;}
+  .ucc-mark.done{color:#1c6e42;}
+  .ucc-mark.progress{color:#9a5f1c;}
+
+  /* ===== 한눈에 핵심 보기 corner page ===== */
+  .summary-page-section{margin-bottom:22px;}
+  .summary-page-head{display:flex;align-items:center;gap:9px;margin-bottom:10px;}
+  .summary-page-head .roman{
+    font-family:'Noto Serif KR',serif;font-size:16px;font-weight:800;color:var(--ink);
+    width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex:none;
+  }
+  .summary-page-head .title{font-size:15px;font-weight:700;}
+  .summary-card-row{display:flex;flex-direction:column;gap:2px;}
+  .summary-page-card{border-radius:var(--radius);padding:15px 16px;margin-bottom:10px;border:1px solid var(--border);}
+  .summary-page-card .spc-head{display:flex;align-items:center;gap:9px;margin-bottom:9px;}
+  .spc-icon{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none;}
+  .spc-title{font-size:13.8px;font-weight:700;flex:1;}
+  .spc-go{
+    background:var(--ink);color:#fff;border:none;border-radius:999px;padding:5px 12px;
+    font-size:11px;font-weight:700;flex:none;
+  }
+  .summary-page-card ul{margin:0;padding-left:20px;}
+  .summary-page-card li{font-size:13px;line-height:1.75;color:var(--ink);margin-bottom:4px;}
+  .summary-page-card li:last-child{margin-bottom:0;}
+
+  /* link from a chapter's body page back to its key-summary entry */
+  .summary-link-btn{
+    display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--border);
+    border-radius:999px;padding:7px 14px;font-size:12px;font-weight:600;color:var(--ink-soft);margin-bottom:18px;
+  }
+  .summary-link-btn:hover{background:var(--paper-deep);color:var(--ink);}
+  .summary-link-btn.top-right{flex:none;white-space:nowrap;margin-bottom:0;margin-top:2px;}
+</style>
+</head>
+<body>
+
+<a href="#content" class="skip-link">본문 바로가기</a>
+<div class="scrim" id="scrim"></div>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="단원 및 챕터 메뉴">
+    <button class="side-banner" onclick="goHome()" aria-label="정보 학습실 홈으로 이동">
+      <img src="data:image/gif;base64,R0lGODlhyAAyAPcAAP///wAAAHECDqKLlQGfYgBtNywsLAtEA7QaLhMTEwB7QxgxHM7OzouGqgC5cnV1dVq6LObl5aOjowGkZO7u7lZWVlrGLaywAKcIGnDtNZaWlvHx8fX19dv7ALu7u4yMjerq6sgbMUs2K/r6+qCZtVxcXACZVZF5hMm70bOwynB5Aa+WoK+vrwc2GrW1tRc4Ed/f32xce0ZQASJIF44DEf/4AEKsFACLXWrdMw8PD1dlA5GRkVBQUAgICBojGWA/RXx8fE5OTqwYK0ZGRtfX1z4+PiIiIoaGhgUFBZqamuPM2f7+/ixuFmJiYigiFR0dHUFBQQGramfRKzULDJCtAMHBwWbFKJcKJTU1NSYmJieGFDExMeXk8wNGIl0GEtra2sbGxjk5OdrU5LGxsYaXABkZGdHR0cbqAJ6engCxbkpKSrULJUkHFACAVOLi4vLn7gUXCV1yAkdEPWpqaqbOAAsnGACtZfv7/BE5BiY5KQJRK1UEBQMDAwclDYGBgTQ6I4KYlSpyI6bAvVORFxgkBCgTFaurq2LNMbwbMMATK8nJyV+1Ib3jAPXu8hg+KwGaXtrI1CVeG9EbNEJGWTQvWiMbCwGdYbHHABpeCTcWFwGnZytFDDlGA8fQ0GRsbgEBAVhMUAFgMADId05UWdD1AM4LObrdAEB1FD+sIwCkXevf6P70+9fq5+zi51BAQP/+/zNSCwFNODszM6oIKO7k7ExvAwCWYEkyAf39/fTz/v36+8+3wXtdZ2VPWf78/fz8/jgUIpWLoJOYmJu1sdTZ2AoOGgDYhZB/hsTQz8nG2SMvIdHHzUGaKfb//3KOAExDYRUWFnFycaenp6WoqyshOQ0wBTk1PjIhIG5hAImKiunr51NTU/Hs7vf391FFRwCOUYJ0fda5AO7r+TxMHL0KGbafqN/f7ikPDiUAFDVEPTQSDUFuEB0ODvj69wsLC1G4MEKhLM7OyktNTXBrc3aLiDA1ML/X1NTU1EgICE8TEUkfJDs8Ozw4OgFjR8TPzzWDJSH/C1hNUCBEYXRhWE1QPD94cGFja2V0IGJlZ2luPSLvu78iIGlkPSJXNU0wTXBDZWhpSHpyZVN6TlRjemtjOWQiPz4gPHg6eG1wbWV0YSB4bWxuczp4PSJhZG9iZTpuczptZXRhLyIgeDp4bXB0az0iQWRvYmUgWE1QIENvcmUgNS4zLWMwMTEgNjYuMTQ1NjYxLCAyMDEyLzAyLzA2LTE0OjU2OjI3ICAgICAgICAiPiA8cmRmOlJERiB4bWxuczpyZGY9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkvMDIvMjItcmRmLXN5bnRheC1ucyMiPiA8cmRmOkRlc2NyaXB0aW9uIHJkZjphYm91dD0iIiB4bWxuczp4bXBSaWdodHM9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9yaWdodHMvIiB4bWxuczp4bXBNTT0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wL21tLyIgeG1sbnM6c3RSZWY9Imh0dHA6Ly9ucy5hZG9iZS5jb20veGFwLzEuMC9zVHlwZS9SZXNvdXJjZVJlZiMiIHhtbG5zOnhtcD0iaHR0cDovL25zLmFkb2JlLmNvbS94YXAvMS4wLyIgeG1wUmlnaHRzOk1hcmtlZD0iRmFsc2UiIHhtcE1NOkRvY3VtZW50SUQ9InhtcC5kaWQ6OUNGODI1RUJEOTdBMTFFQjgwNDdBMzYwOTA3MEI2ODAiIHhtcE1NOkluc3RhbmNlSUQ9InhtcC5paWQ6OUNGODI1RUFEOTdBMTFFQjgwNDdBMzYwOTA3MEI2ODAiIHhtcDpDcmVhdG9yVG9vbD0iQWRvYmUgUGhvdG9zaG9wIDcuMCI+IDx4bXBNTTpEZXJpdmVkRnJvbSBzdFJlZjppbnN0YW5jZUlEPSJ1dWlkOmQwZjEzOGQwLWNjYzQtMTFkOS05ODg2LTg5Njg1MWE1N2RmOCIgc3RSZWY6ZG9jdW1lbnRJRD0iYWRvYmU6ZG9jaWQ6cGhvdG9zaG9wOmQwZjEzOGNlLWNjYzQtMTFkOS05ODg2LTg5Njg1MWE1N2RmOCIvPiA8L3JkZjpEZXNjcmlwdGlvbj4gPC9yZGY6UkRGPiA8L3g6eG1wbWV0YT4gPD94cGFja2V0IGVuZD0iciI/PgH//v38+/r5+Pf29fTz8vHw7+7t7Ovq6ejn5uXk4+Lh4N/e3dzb2tnY19bV1NPS0dDPzs3My8rJyMfGxcTDwsHAv769vLu6ubi3trW0s7KxsK+urayrqqmop6alpKOioaCfnp2cm5qZmJeWlZSTkpGQj46NjIuKiYiHhoWEg4KBgH9+fXx7enl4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" alt="금성출판사 로고" />
+      <span class="side-banner-text">금성출판사 고등학교 정보</span>
+    </button>
+    <div id="sidebarNav"></div>
+    <div class="sidebar-foot">진도는 이 브라우저 탭에서만 저장돼요.<br>새로고침하면 초기화됩니다.</div>
+  </aside>
+
+  <div class="main-col">
+    <div class="topbar">
+      <button class="hamburger" id="hamburgerBtn" aria-expanded="true" aria-controls="sidebar" aria-label="메뉴 열기/닫기">☰</button>
+      <div class="search-wrap">
+        <label for="searchInput" class="visually-hidden">개념 검색</label>
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input class="search-input" id="searchInput" placeholder="개념 검색 (예: 이진 탐색, 지도학습, 방화벽)" />
+        <div class="search-results" id="searchResults" style="display:none;" role="listbox" aria-label="검색 결과"></div>
+      </div>
+    </div>
+    <main class="content" id="content" tabindex="-1"></main>
+  </div>
+</div>
+
+<script>
+/* ============ DATA ============ */
+const UNITS = [
+  {
+    id:"I", roman:"Ⅰ", title:"컴퓨팅 시스템", accent:"#FFB3BA", accentStrong:"#E85D77",
+    desc:"기기를 연결하는 네트워크와, 사물끼리 데이터를 주고받는 사물 인터넷의 원리를 다룹니다.",
+    chapters:[
+      {
+        id:"I-1", icon:"🔌", title:"네트워크", sub:"유·무선 네트워크의 특성과 구성 요소",
+        summary:[
+          "네트워크는 유선(빠르고 안정적, 보안 강함)과 무선(이동성 좋음, 보안 약함)으로 나뉜다",
+          "구성 요소: 컴퓨팅 장치 + 전송 매체(케이블·전파) + 접속 장치(스위치·라우터·공유기)",
+          "IP 주소를 사람이 읽기 쉽게 바꾼 것이 도메인 주소이고, DNS가 이를 서로 변환해 준다"
+        ],
+        pages:[
+          {title:"컴퓨팅 시스템과 네트워크가 필요한 이유", html:`
+            <p>컴퓨터, 스마트폰, 웨어러블 기기처럼 문제를 해결하거나 데이터를 처리하기 위해 하드웨어와 소프트웨어가 함께 작동하는 것을 <b>컴퓨팅 시스템</b>이라고 부른다. 스마트폰으로 빠른 길을 찾거나, 스마트워치로 운동량을 기록하거나, 음성 인식 스피커에게 날씨를 물어보는 것 모두 컴퓨팅 시스템이 우리 삶 속에서 작동하고 있는 모습이다.</p>
+            <p>그런데 이런 기기들은 혼자 동작하지 않는다. 멀리 떨어진 기기들끼리 데이터를 주고받아야 하는 경우가 대부분이다. 버스 도착 정보를 스마트폰으로 바로 확인할 수 있는 것도, 버스의 위치 데이터가 어딘가로 전달되고 그 데이터가 다시 내 스마트폰까지 전달되기 때문이다.</p>
+            <p>이렇게 둘 이상의 컴퓨팅 시스템 장치가 데이터와 자원을 주고받기 위해 연결된 통신망을 <b>네트워크</b>라고 한다.</p>
+          `},
+          {title:"네트워크를 나누는 기준: 유선과 무선", html:`
+            <p>네트워크로 데이터를 주고받으려면 장치와 장치 사이를 잇는 통로, 즉 <b>전송 매체</b>가 필요하다. 이 전송 매체가 눈에 보이는 케이블인지, 눈에 보이지 않는 전파인지에 따라 네트워크는 <b>유선 네트워크</b>와 <b>무선 네트워크</b>로 나뉜다.</p>
+            <p><b>유선 네트워크</b>는 케이블로 장치를 직접 연결한다. 데이터가 케이블을 타고 곧장 전달되기 때문에 속도가 빠르고 안정적이며, 중간에서 가로채기도 어려워 보안에 강하다. 다만 케이블을 설치하고 유지하는 데 비용이 들고, 케이블이 손상되면 통신에 문제가 생길 수 있다. 학교나 사무실에서 자주 쓰는 <code>이더넷</code>이 대표적인 유선 네트워크 기술이다.</p>
+            <p><b>무선 네트워크</b>는 전파로 장치를 연결한다. 케이블을 깔기 어려운 곳에서도 쓸 수 있고, 여러 장치를 자유롭게 연결할 수 있으며, 이동하면서도 사용할 수 있다는 장점이 있다. 반면 유선보다 보안이 약하고, 무선 신호를 계속 주고받아야 하므로 전력 소모가 크며, 여러 기기가 같은 주파수를 동시에 쓰면 신호가 서로 부딪혀 전송이 불안정해질 수 있다.</p>
+          `},
+          {title:"무선 네트워크의 여러 얼굴들", html:`
+            <p>무선 네트워크라고 해서 다 같은 기술은 아니다. 연결 거리와 용도에 따라 여러 종류로 나뉜다.</p>
+            <ul>
+              <li><b>블루투스</b> — 약 10 m 이내의 가까운 장치를 저전력으로 연결한다. 무선 이어폰, 무선 마우스 같은 웨어러블·주변 기기에 많이 쓰인다.</li>
+              <li><b>와이파이(WiFi)</b> — 전파로 데이터를 주고받는 대표적인 무선 네트워크다. 비용이 저렴하고 전송 속도가 빨라 다양한 장치를 연결하는 데 두루 쓰인다.</li>
+              <li><b>이동 통신</b> — 스마트폰, 태블릿, 자동차처럼 이동 중인 기기에서 쓰는 무선 네트워크로, 움직이면서도 끊김 없이 통신할 수 있게 해 준다.</li>
+              <li><b>지그비(ZigBee)</b> — 약 300 m 거리를 연결하며, 장애물이 있어도 비교적 안정적으로 통신해 스마트 홈 같은 사물 인터넷 환경에 쓰인다.</li>
+              <li><b>근거리 무선 통신(NFC)</b> — 약 10 cm 이내의 아주 짧은 거리에서만 통신하는 만큼 보안에 강해, 교통 카드 결제나 전자 티켓에 활용된다.</li>
+            </ul>
+          `},
+          {title:"네트워크는 무엇으로 이루어져 있을까", html:`
+            <p>네트워크가 실제로 동작하려면 세 가지 요소가 함께 있어야 한다.</p>
+            <p>첫째는 데이터를 주고받는 당사자인 <b>컴퓨팅 시스템 장치</b>다. 컴퓨터, 스마트폰, 프린터 같은 장치들이 여기에 해당한다.</p>
+            <p>둘째는 이 장치들을 연결하는 <b>네트워크 전송 매체</b>다. 케이블일 수도 있고 전파일 수도 있다.</p>
+            <p>셋째는 데이터가 제대로 전달되도록 돕는 <b>네트워크 접속 장치</b>다. 대표적으로 스위치, 라우터, 인터넷 공유기가 있다. <b>스위치</b>는 하나의 네트워크 안에서 장치 사이의 데이터 전송을 돕고, <b>라우터</b>는 서로 다른 네트워크 사이의 데이터 전송을 돕는다. 가정에서 흔히 쓰는 인터넷 공유기는 이 두 가지 역할을 모두 할 수 있다.</p>
+            <p>예를 들어 컴퓨터와 프린터를 네트워크로 연결해 사진을 인쇄한다면, 컴퓨터와 프린터는 컴퓨팅 시스템 장치, 케이블이나 전파는 전송 매체, 이 둘을 이어 주는 인터넷 공유기는 접속 장치가 되는 셈이다.</p>
+          `},
+          {title:"내 컴퓨터의 주소, IP와 도메인", html:`
+            <p>전화를 걸려면 상대방의 전화번호를 알아야 하듯, 네트워크로 데이터를 주고받으려면 각 장치의 인터넷 주소를 알아야 한다.</p>
+            <p>인터넷에 연결된 모든 기기에는 숫자로 이루어진 <code>IP 주소</code>가 하나씩 할당된다. 그런데 숫자로 된 주소는 사람이 기억하기 어렵기 때문에, 이를 알기 쉬운 문자로 바꿔 표현한 것이 <b>도메인 주소</b>다. 웹사이트에 접속할 때 긴 숫자 대신 문자로 된 주소를 입력할 수 있는 것도 이 덕분이다.</p>
+            <p>다만 컴퓨터는 결국 숫자 주소로만 통신할 수 있기 때문에, 우리가 입력한 문자 주소를 다시 원래의 숫자 IP 주소로 바꿔 주는 존재가 필요하다. 이 역할을 하는 것이 <b>도메인 이름 서버</b>, 줄여서 <code>DNS</code>다. 도메인 주소를 입력하면 DNS가 그에 해당하는 IP 주소를 찾아 연결해 주는 방식으로 인터넷은 작동한다.</p>
+          `},
+          {title:"이 절에서 확인할 것", html:`
+            <ul>
+              <li>네트워크는 유선(빠르고 안정적, 보안 강함)과 무선(이동성 좋음, 설치 자유로움)으로 나뉘고, 각각 장단점이 뚜렷하다.</li>
+              <li>무선 네트워크 안에서도 블루투스·와이파이·이동 통신·지그비·NFC처럼 거리와 목적에 따라 쓰이는 기술이 다르다.</li>
+              <li>네트워크는 장치, 전송 매체, 접속 장치(스위치·라우터·공유기) 세 가지가 맞물려 동작한다.</li>
+              <li>도메인 주소는 사람을 위한 주소, IP 주소는 컴퓨터를 위한 주소이며, DNS가 그 사이를 연결해 준다.</li>
+            </ul>
+            <p>아래 퀴즈로 이해도를 확인해 보자.</p>
+          `}
+        ],
+        concepts:[
+          {t:"네트워크란 무엇인가", b:"둘 이상의 컴퓨팅 장치가 데이터와 자원을 주고받기 위해 연결된 통신망입니다. 데이터를 나르는 <code>전송 매체</code>, 매체의 종류에 따라 <b>유선</b>과 <b>무선</b>으로 나뉩니다."},
+          {t:"유선 네트워크의 장단점", b:"케이블로 직접 연결하므로 전송 속도가 빠르고 안정적이며 보안에 강합니다. 다만 설치·유지 비용이 크고, 케이블이 손상되면 통신이 끊길 수 있습니다. 대표 예시: 이더넷."},
+          {t:"무선 네트워크의 장단점", b:"전파로 연결해 이동성이 좋고 설치가 자유롭습니다. 대신 보안이 상대적으로 약하고 전력 소모가 크며, 같은 주파수를 여러 기기가 함께 쓰면 간섭이 생길 수 있습니다. 예: 와이파이, 블루투스, 이동 통신, 지그비, 근거리 무선 통신(NFC)."},
+          {t:"네트워크의 구성 요소", b:"① 데이터를 주고받는 <b>컴퓨팅 장치</b>, ② 이들을 잇는 <b>전송 매체</b>(케이블·전파), ③ 스위치·라우터·공유기 같은 <b>접속 장치</b>. 스위치는 같은 네트워크 안에서, 라우터는 서로 다른 네트워크 사이에서 데이터 전달을 돕습니다."},
+          {t:"주소 체계: IP와 도메인", b:"인터넷에 연결된 기기는 숫자로 된 <code>IP 주소</code>를 가집니다. 사람이 외우기 쉽도록 문자로 바꾼 것이 <b>도메인 주소</b>이며, 문자를 다시 IP로 바꿔주는 서버가 <b>도메인 이름 서버(DNS)</b>입니다."}
+        ],
+        quiz:[
+          {q:"보안에 강하고 전송이 빠르지만 설치 비용이 큰 네트워크 유형은?", opts:["무선 네트워크","유선 네트워크","이동 통신망","근거리 무선 통신"], a:1, e:"케이블로 직접 연결하는 유선 네트워크는 속도와 보안이 우수한 대신 설치·유지 비용이 많이 듭니다."},
+          {q:"서로 다른 네트워크 사이의 데이터 전달을 주로 담당하는 장치는?", opts:["스위치","라우터","도메인 이름 서버","이더넷 케이블"], a:1, e:"같은 네트워크 내부는 스위치가, 서로 다른 네트워크 사이는 라우터가 담당합니다."},
+          {q:"문자로 된 인터넷 주소를 숫자 IP 주소로 바꿔주는 서버는?", opts:["DNS","IoT 플랫폼","방화벽","클라우드 서버"], a:0, e:"도메인 이름 서버(DNS)가 문자 주소를 실제 IP 주소로 변환해 줍니다."},
+          {q:"약 10 m 이내 기기를 저전력으로 연결하며 무선 이어폰 등에 쓰이는 기술은?", opts:["와이파이","이동 통신","블루투스","지그비"], a:2, e:"블루투스는 짧은 거리에서 적은 전력으로 웨어러블 기기 등을 연결하는 데 널리 쓰입니다."}
+        ]
+      },
+      {
+        id:"I-2", icon:"📡", title:"사물 인터넷", sub:"IoT의 구성, 동작 원리와 사회적 영향",
+        pages:[
+          {title:"사물끼리 대화한다는 것", html:`
+            <p>스마트 이어폰으로 음악을 듣고, 스마트워치로 걸음 수를 확인하는 일은 이제 낯설지 않다. 이런 기기들은 단순히 혼자 작동하는 것이 아니라, 네트워크를 통해 다른 기기와 데이터를 주고받으며 움직인다.</p>
+            <p><b>사물 인터넷(IoT, Internet of Things)</b>은 사물과 사물이 연결되어 서로 데이터를 주고받는 기술이다. 우리 주변의 사물들이 네트워크로 연결되어 마치 실시간으로 대화를 나누듯 상호작용한다. 예를 들어 스마트 침대가 사용자가 일어난 것을 감지하면, 그 정보를 스마트 전등에 전달해 실내 밝기를 자동으로 조절해 준다.</p>
+          `},
+          {title:"사물 인터넷을 이루는 다섯 조각", html:`
+            <p>사물 인터넷이 서비스를 제공하려면 데이터를 수집하고, 전달하고, 분석하고, 활용하기까지 여러 요소가 함께 움직여야 한다.</p>
+            <ul>
+              <li><b>사물 인터넷 장치</b> — 센서로 데이터를 자동으로 수집한다. 스마트 전구처럼 단순한 것부터 산업용 로봇처럼 복잡한 것까지 다양하다.</li>
+              <li><b>통신 네트워크</b> — 장치와 데이터 플랫폼을 연결해 데이터가 오가는 통로 역할을 한다.</li>
+              <li><b>데이터 플랫폼</b> — 수집한 데이터를 저장하고 분석한다. 주로 클라우드와 인공지능을 활용한다.</li>
+              <li><b>사물 인터넷 서비스</b> — 분석한 데이터를 바탕으로 사용자에게 실제로 도움이 되는 기능을 제공한다.</li>
+              <li><b>사물 인터넷 보안</b> — 수많은 장치가 연결되는 만큼, 해킹이나 정보 유출을 막는 보안이 전 과정에 함께한다.</li>
+            </ul>
+          `},
+          {title:"데이터가 흘러가는 다섯 단계", html:`
+            <p>사물 인터넷은 데이터가 <b>수집 → 전송 → 처리 → 분석 → 활용</b>의 다섯 단계를 거치며 동작한다.</p>
+            <p>스마트워치로 심장 건강을 관리하는 경우를 예로 들어보자. 먼저 센서가 착용자의 심박수를 실시간으로 <b>수집</b>한다. 이 데이터는 와이파이나 블루투스를 통해 스마트폰으로 <b>전송</b>되고, 다시 건강 관리 데이터 플랫폼으로 넘어가 저장·가공되며 <b>처리</b>된다. 플랫폼은 이 데이터를 <b>분석</b>해 심장 건강 상태를 판단하고, 그 결과를 다시 스마트폰 앱으로 보내 사용자가 확인할 수 있도록 <b>활용</b>한다.</p>
+          `},
+          {title:"편리함과 함께 따라오는 것들", html:`
+            <p>사물 인터넷은 개인의 삶의 질을 높이고 사회 여러 분야의 생산성을 끌어올린다. 사용자 편의성 확대, 향상된 의료 서비스, 신속한 재난 대응, 산업·경제 성장, 환경 모니터링까지 그 혜택은 다양하다.</p>
+            <p>하지만 밝은 면만 있는 것은 아니다. 사물 인터넷은 방대한 양의 개인 데이터를 다루기 때문에, 정보가 유출되면 심각한 <b>사생활 침해</b>로 이어질 수 있다. 또한 모든 장치가 네트워크로 연결되어 있다 보니 해킹 같은 <b>보안 위험</b>에 항상 노출되어 있고, 제조사마다 기술 방식이 달라 생기는 <b>표준화 문제</b>, 장치가 늘어날수록 커지는 <b>에너지 소비</b>, 자동화로 인한 <b>일자리 감소</b> 같은 과제도 함께 따라온다.</p>
+          `},
+          {title:"직접 만들어 보는 사물 인터넷: 피지컬 컴퓨팅", html:`
+            <p>사물 인터넷을 실제로 체험해 보는 가장 쉬운 방법은 <b>피지컬 컴퓨팅</b>이다. 센서로 주변 환경을 인식해 처리하고, 그 결과를 실제 장치로 출력하는 시스템을 말한다.</p>
+            <p>구조는 간단하다. 온도·빛·소리 등을 감지하는 <b>입력 장치(센서)</b>가 데이터를 모으면, <b>처리 장치</b>가 이를 계산해 판단하고, LED나 모터 같은 <b>출력 장치</b>가 그 결과를 겉으로 드러낸다. 마이크로비트 같은 교육용 보드를 쓰면 이 세 단계를 직접 연결해 나만의 작은 사물 인터넷 시스템을 만들어 볼 수 있다.</p>
+          `},
+          {title:"이 절에서 확인할 것", html:`
+            <ul>
+              <li>사물 인터넷은 사물과 사물이 연결되어 데이터를 주고받는 기술이다.</li>
+              <li>장치·통신 네트워크·데이터 플랫폼·서비스·보안 다섯 요소가 함께 맞물려 동작한다.</li>
+              <li>데이터는 수집 → 전송 → 처리 → 분석 → 활용의 순서로 흘러간다.</li>
+              <li>편의성과 효율성이라는 혜택 뒤에는 사생활 침해, 보안 위험 같은 그림자도 함께 따라온다.</li>
+            </ul>
+            <p>아래 퀴즈로 이해도를 확인해 보자.</p>
+          `}
+        ],
+        summary:[
+          "IoT는 장치(수집) → 네트워크(전달) → 데이터 플랫폼(저장·분석) → 서비스(활용) 순으로 구성된다",
+          "동작은 데이터 수집 → 전송 → 처리 → 분석 → 활용의 5단계로 이뤄진다",
+          "편의성·의료·안전 면에서 큰 도움이 되지만, 사생활 침해·보안 위험도 함께 커진다",
+          "피지컬 컴퓨팅은 센서(입력) → 처리 장치 → 출력 장치로 이어지는 실제 사물 제어 시스템이다"
+        ],
+        concepts:[
+          {t:"사물 인터넷(IoT)이란", b:"사물끼리 네트워크로 연결되어 데이터를 주고받으며 상호작용하는 기술입니다. 구성 요소는 <b>IoT 장치</b>(센서로 데이터 수집) → <b>통신 네트워크</b>(전달) → <b>데이터 플랫폼</b>(저장·분석) → <b>IoT 서비스</b>(활용) → <b>보안</b>(전 과정 보호)입니다."},
+          {t:"동작 순서", b:"데이터 수집 → 데이터 전송 → 데이터 처리 → 데이터 분석 → 데이터 활용의 5단계로 동작합니다. 예: 스마트워치가 심박수를 재고(수집) → 스마트폰으로 보내고(전송) → 서버가 저장·가공하고(처리) → 패턴을 분석해(분석) → 건강 앱으로 알려줍니다(활용)."},
+          {t:"긍정적 영향", b:"사용자 편의성 확대, 향상된 의료 서비스, 공공 안전 개선, 산업·경제 성장, 환경 모니터링 등 삶의 질을 높이는 데 기여합니다."},
+          {t:"부정적 영향", b:"방대한 개인 데이터를 다루는 만큼 <b>사생활 침해</b>와 <b>보안 위험</b>이 커지고, 표준화 문제·에너지 소비 증가·일자리 감소 같은 부작용도 함께 나타날 수 있습니다."},
+          {t:"피지컬 컴퓨팅", b:"센서(입력) → 마이크로컨트롤러 같은 처리 장치 → LED·모터 등 출력 장치로 이어지는 시스템입니다. 마이크로비트 같은 교육용 보드로 온도·습도 등을 감지해 실제 사물을 제어하는 실습에 활용됩니다."}
+        ],
+        quiz:[
+          {q:"IoT 시스템에서 수집된 데이터를 저장·분석하는 역할을 하는 구성 요소는?", opts:["IoT 장치","통신 네트워크","데이터 플랫폼","IoT 서비스"], a:2, e:"데이터 플랫폼은 클라우드 등을 통해 데이터를 저장하고 인공지능으로 분석하는 역할을 합니다."},
+          {q:"IoT의 일반적인 동작 순서로 옳은 것은?", opts:["수집→전송→처리→분석→활용","전송→수집→분석→처리→활용","수집→분석→전송→처리→활용","활용→수집→전송→처리→분석"], a:0, e:"센서로 수집한 데이터를 전송하고, 처리한 뒤 분석해서 서비스로 활용하는 순서입니다."},
+          {q:"IoT 확산이 불러올 수 있는 부정적 영향으로 가장 알맞은 것은?", opts:["의료 서비스 향상","개인 사생활 침해 위험 증가","공공 안전 개선","산업 생산성 향상"], a:1, e:"수많은 개인 데이터를 다루는 만큼 유출 시 사생활 침해로 이어질 위험이 커집니다."},
+          {q:"피지컬 컴퓨팅 시스템에서 센서가 맡는 역할은?", opts:["처리 결과를 화면에 표시","외부 환경 데이터를 감지해 입력","명령을 계산해 처리","네트워크로 데이터를 전송"], a:1, e:"센서는 온도·빛·소리 등 주변 환경 변화를 감지해 시스템에 입력하는 입력 장치입니다."}
+        ]
+      }
+    ]
+  },
+  {
+    id:"II", roman:"Ⅱ", title:"데이터", accent:"#FFDFBA", accentStrong:"#E8A657",
+    desc:"데이터를 작게 줄이는 압축, 안전하게 감추는 암호화, 그리고 대규모 데이터를 다루는 빅데이터를 배웁니다.",
+    chapters:[
+      {
+        id:"II-1", icon:"🔐", title:"데이터 압축과 암호화", sub:"압축 방식과 대표적인 암호화 기법",
+        pages:[
+          {title:"데이터를 작게 만드는 이유", html:`
+            <p>이사 갈 때 옷이나 이불을 압축 팩에 눌러 담으면 부피가 확 줄어드는 것처럼, 컴퓨터에서도 데이터의 크기를 줄이는 기술이 있다. 데이터의 불필요한 부분을 없애거나 반복되는 부분을 효율적으로 표현해 크기를 줄이는 것을 <b>데이터 압축</b>이라고 한다.</p>
+            <p>압축을 하면 저장 공간을 아낄 수 있을 뿐 아니라, 데이터를 훨씬 빠르게 주고받을 수 있다. 압축한 데이터를 원래 형태로 되돌리는 과정을 <b>디코딩</b>이라 하고, 반대로 원본을 압축된 형태로 바꾸는 과정을 <b>인코딩</b>이라 한다.</p>
+          `},
+          {title:"완벽하게 되돌릴까, 조금은 포기할까", html:`
+            <p>데이터 압축 방식은 복원했을 때 원본과 완전히 같은지에 따라 두 가지로 나뉜다.</p>
+            <p><b>무손실 압축</b>은 압축을 풀었을 때 원본 데이터를 그대로 되살릴 수 있는 방식이다. 압축률은 상대적으로 낮지만 데이터 손실이 없어서, 정확성이 생명인 은행 거래 내역이나 의학용 영상 압축에 쓰인다.</p>
+            <p><b>손실 압축</b>은 압축 과정에서 데이터의 일부를 지워 버리는 방식이다. 원본을 완벽히 복원할 수는 없지만, 압축률이 훨씬 높아 용량이 큰 사진·음악·영상 같은 멀티미디어 파일을 다룰 때 널리 쓰인다.</p>
+          `},
+          {title:"데이터마다 다른 압축 전략", html:`
+            <p>문자, 이미지, 소리는 저장되는 방식이 저마다 달라서, 압축하는 방법도 데이터 종류에 맞춰 달라진다.</p>
+            <ul>
+              <li><b>문자 데이터</b> — 반복되는 문자열을 짧게 표현한다. 자주 쓰이는 문자열을 한 기호로 바꾸는 키워드 인코딩, 반복 횟수로 표현하는 런 렝스 부호화, 빈도가 높은 글자에 짧은 코드를 주는 허프만 코딩이 대표적이다.</li>
+              <li><b>이미지 데이터</b> — 픽셀 수나 각 픽셀의 데이터량을 줄인다. 화질 손상 없이 압축하는 GIF·PNG, 사람 눈이 잘 인식 못 하는 부분을 지워 압축률을 높이는 JPEG가 있다.</li>
+              <li><b>소리 데이터</b> — 반복되는 소리 패턴을 줄이거나, 사람이 못 듣는 소리 성분을 제거한다. 무손실인 FLAC, 손실이지만 용량이 훨씬 작은 MP3가 대표적이다.</li>
+            </ul>
+          `},
+          {title:"몰래 보면 안 되는 데이터, 암호화", html:`
+            <p>중요한 데이터를 다른 사람이 알아볼 수 없게 바꾸는 기술을 <b>데이터 암호화</b>라고 한다. 누구나 읽을 수 있는 원본 데이터를 <b>평문</b>이라 하고, 암호화를 거쳐 알아보기 어렵게 만든 것을 <b>암호문</b>이라 한다. 암호문을 다시 평문으로 되돌리는 과정은 <b>복호화</b>다.</p>
+            <p>이 과정에는 열쇠 역할을 하는 <b>암호화 키</b>와 <b>복호화 키</b>가 필요하다. 키가 복잡하고 정교할수록 암호를 풀기가 어려워져 더 안전해진다.</p>
+          `},
+          {title:"옛날 방식의 암호화: 순서를 바꾸거나, 문자를 바꾸거나", html:`
+            <p>컴퓨터가 없던 시절부터 사용된 전통적인 암호화 방식은 크게 두 갈래로 나뉜다.</p>
+            <p><b>전치형 암호화</b>는 문자의 <i>순서</i>만 바꾸는 방식이다. 정해진 규칙대로 문자를 재배열하는 단순 전치 암호, 문자를 지그재그로 배열한 뒤 줄 단위로 읽어 내는 레일 펜스 암호가 있다.</p>
+            <p><b>치환형 암호화</b>는 문자를 <i>다른 문자로 바꿔치기</i>하는 방식이다. 알파벳을 일정 거리만큼 밀어서 바꾸는 카이사르 암호, 알파벳 하나하나를 각기 다른 알파벳으로 대응시키는 단일 치환 암호가 대표적이다. 치환형은 규칙이 더 복잡해 전치형보다 해독하기 어렵다.</p>
+          `},
+          {title:"컴퓨터 시대의 암호화: 대칭 키와 비대칭 키", html:`
+            <p>컴퓨터를 활용하게 되면서 훨씬 강력한 암호화 기법이 등장했다.</p>
+            <p><b>대칭 키 암호</b>는 암호화와 복호화에 같은 키를 사용한다. 키가 하나뿐이라 속도가 빠르지만, 송신자와 수신자가 이 키를 사전에 안전하게 공유해야 한다는 부담이 있다. 주로 개인 파일 암호화나 대용량 데이터 저장에 쓰인다.</p>
+            <p><b>비대칭 키 암호</b>는 암호화와 복호화에 서로 다른 키를 사용한다. 키를 미리 공유할 필요가 없어 편리하지만, 처리 속도는 대칭 키보다 느리다. 원격 접속이나 전자 서명, 인증서 등에 활용된다.</p>
+          `},
+          {title:"이 절에서 확인할 것", html:`
+            <ul>
+              <li>압축은 원본을 그대로 되살리는 무손실 압축과, 압축률이 높은 대신 일부가 사라지는 손실 압축으로 나뉜다.</li>
+              <li>문자·이미지·소리는 각각에 맞는 압축 기법이 따로 있다.</li>
+              <li>암호화는 문자 순서를 바꾸는 전치형과 문자를 바꿔치기하는 치환형으로 나뉜다.</li>
+              <li>현대에는 같은 키를 쓰는 대칭 키 암호와, 다른 키를 쓰는 비대칭 키 암호를 상황에 맞게 사용한다.</li>
+            </ul>
+          `}
+        ],
+        summary:[
+          "압축은 원본을 완벽히 되살리는 무손실 압축과, 압축률은 높지만 일부가 사라지는 손실 압축으로 나뉜다",
+          "문자·이미지·소리마다 알맞은 압축 기법이 다르다(허프만 코딩, JPEG, MP3 등)",
+          "암호화는 문자 순서만 바꾸는 전치형과 다른 문자로 바꾸는 치환형이 있다",
+          "현대 암호화는 같은 키를 쓰는 대칭 키(빠름)와 다른 키를 쓰는 비대칭 키(키 공유 부담 없음)로 나뉜다"
+        ],
+        concepts:[
+          {t:"무손실 압축 vs 손실 압축", b:"<b>무손실 압축</b>은 복원 시 원본과 완전히 같아 은행 거래 내역 등에 쓰이고, <b>손실 압축</b>은 데이터 일부를 버리는 대신 압축률이 훨씬 높아 사진·음악 같은 멀티미디어에 주로 쓰입니다."},
+          {t:"자료 유형별 압축 기법", b:"문자: 키워드 인코딩·런 렝스 부호화·허프만 코딩. 이미지: 무손실 GIF·PNG, 손실 JPEG. 소리: 무손실 FLAC, 손실 MP3. 데이터의 성격에 맞는 기법을 고르는 것이 핵심입니다."},
+          {t:"암호화와 복호화", b:"누구나 읽을 수 있는 원문을 <b>평문</b>, 암호화한 결과를 <b>암호문</b>이라 합니다. 암호화 키로 평문을 암호문으로 바꾸고, 복호화 키로 다시 평문으로 되돌립니다."},
+          {t:"전치형 vs 치환형 암호", b:"<b>전치형</b>은 문자의 순서만 바꾸는 방식(단순 전치, 레일 펜스)이고, <b>치환형</b>은 문자를 다른 문자로 바꾸는 방식(카이사르 암호, 단일 치환 암호)입니다. 치환형이 해독하기 더 어렵습니다."},
+          {t:"현대 암호화", b:"<b>대칭 키 암호</b>는 암·복호화에 같은 키를 써서 빠르지만 키를 안전하게 나눠 가져야 합니다. <b>비대칭 키 암호</b>는 서로 다른 키(공개키·개인키)를 써서 키 공유 부담은 없지만 속도가 느립니다."}
+        ],
+        quiz:[
+          {q:"은행 거래 내역처럼 원본을 완벽히 복원해야 하는 데이터에 적합한 압축 방식은?", opts:["손실 압축","무손실 압축","JPEG 압축","MP3 압축"], a:1, e:"무손실 압축은 압축률은 낮지만 원본을 그대로 되살릴 수 있어 정확성이 중요한 데이터에 적합합니다."},
+          {q:"알파벳을 일정 거리만큼 밀어서 암호문을 만드는 치환형 암호는?", opts:["레일 펜스 암호","단순 전치 암호","카이사르 암호","이중 전치 암호"], a:2, e:"카이사르 암호는 알파벳을 정해진 칸수만큼 이동시켜 문자를 다른 문자로 치환합니다."},
+          {q:"암호화와 복호화에 서로 다른 키를 사용해 키를 미리 나눠 가질 필요가 없는 방식은?", opts:["대칭 키 암호","비대칭 키 암호","단일 치환 암호","런 렝스 부호화"], a:1, e:"비대칭 키 암호는 공개키·개인키를 따로 써서 키 교환 부담이 없지만 속도는 느립니다."},
+          {q:"사람의 귀가 잘 듣지 못하는 소리 성분을 제거해 크기를 크게 줄이는 손실 압축 기법은?", opts:["FLAC","PNG","MP3","BMP"], a:2, e:"MP3는 가청 주파수 밖의 소리 등을 제거하는 손실 압축으로 파일 크기를 크게 줄입니다."}
+        ]
+      },
+      {
+        id:"II-2", icon:"📊", title:"빅데이터", sub:"빅데이터의 특성과 수집·분석 과정",
+        pages:[
+          {title:"넘쳐나는 데이터 속에서", html:`
+            <p>인터넷에서는 1분마다 수백만 건의 검색과 수많은 동영상 재생, 이메일 전송이 일어난다. 이렇게 우리가 디지털 공간에서 활동한 흔적은 모두 데이터로 남는다.</p>
+            <p>이처럼 규모가 매우 커서 일반적인 도구로는 다루기 힘든 데이터 모음, 또는 그 데이터를 가공·분석해 쓸모 있는 정보로 만드는 작업을 <b>빅데이터</b>라고 한다. 디지털 기술이 발전하면서 이런 방대한 데이터를 다루는 일이 점점 더 쉬워지고 있다.</p>
+          `},
+          {title:"빅데이터를 설명하는 세 단어, 3V", html:`
+            <p>빅데이터는 일반적인 데이터와 세 가지 면에서 뚜렷이 다르다.</p>
+            <ul>
+              <li><b>크기(Volume)</b> — 일반 데이터와는 비교가 안 될 만큼 규모가 크다. 메가바이트·기가바이트가 아니라 엑사바이트·제타바이트 단위를 쓰기도 한다.</li>
+              <li><b>속도(Velocity)</b> — 데이터가 생성되고 전송되는 속도가 매우 빠르다. 사회 관계망 서비스(SNS)의 글과 사진을 실시간으로 확인할 수 있는 것도 이 덕분이다.</li>
+              <li><b>다양성(Variety)</b> — 숫자·문자 같은 정형 데이터부터, 이미지·소리·영상처럼 정리되지 않은 비정형 데이터까지 다양한 형태를 아우른다.</li>
+            </ul>
+          `},
+          {title:"빅데이터를 모으는 방법", html:`
+            <p>빅데이터를 제대로 활용하려면 목적에 맞는 데이터를 체계적으로 모아야 한다. 수집은 보통 <b>목표 이해 → 계획 세우기 → 수집하기 → 전처리하기 → 저장하기</b>의 다섯 단계를 거친다. 이 중 전처리는 중복되거나 잘못된 데이터를 정리하는 과정으로, 이후 분석의 신뢰도를 크게 좌우한다.</p>
+            <p>수집 방법도 다양하다. 센서나 설문 조사로 데이터를 <b>직접 수집</b>할 수도 있고, 인터넷에서 데이터의 위치를 탐색하는 <b>크롤링</b>과 원하는 데이터를 실제로 뽑아내는 <b>스크래핑</b>, 이미 공개된 공공·민간 데이터를 활용하는 <b>온라인 수집</b> 방법도 있다.</p>
+          `},
+          {title:"숫자를 눈에 보이게: 데이터 시각화", html:`
+            <p>아무리 방대한 데이터라도 표나 숫자만으로는 의미를 파악하기 어렵다. 그래서 데이터를 그림으로 표현하는 <b>시각화</b> 과정을 거친다.</p>
+            <p>시간에 따른 변화를 보고 싶다면 꺾은선그래프 같은 <b>시간 시각화</b>를, 항목별 비중을 보고 싶다면 원그래프나 워드클라우드 같은 <b>분포 시각화</b>를, 두 데이터 사이의 관계를 살피고 싶다면 산점도 같은 <b>관계 시각화</b>를 사용한다. 이렇게 시각화한 데이터를 해석하는 과정에서 우리는 미처 몰랐던 패턴이나 인사이트를 발견할 수 있다.</p>
+          `},
+          {title:"빅데이터를 다룰 때 조심할 것", html:`
+            <p>빅데이터는 강력한 도구이지만, 다루는 방식에 따라 부작용도 만만치 않다. 개인 정보를 충분한 동의 없이 무분별하게 수집하면 심각한 <b>사생활 침해</b>로 이어질 수 있고, 검증되지 않은 데이터나 부적절한 분석 기법을 쓰면 <b>잘못된 의사 결정</b>으로 이어질 위험도 있다. 또한 방대한 데이터를 다루는 시스템인 만큼 해킹 같은 <b>보안 문제</b>에도 항상 대비해야 한다.</p>
+          `},
+          {title:"이 절에서 확인할 것", html:`
+            <ul>
+              <li>빅데이터는 크기·속도·다양성, 이른바 3V로 설명되는 방대한 데이터다.</li>
+              <li>목표 이해부터 저장까지 다섯 단계를 거쳐 수집되며, 전처리가 분석의 질을 좌우한다.</li>
+              <li>시간·분포·관계 시각화로 데이터의 의미를 눈에 보이게 표현한다.</li>
+              <li>사생활 침해, 잘못된 의사 결정, 보안 문제 같은 위험을 항상 함께 고려해야 한다.</li>
+            </ul>
+          `}
+        ],
+        summary:[
+          "빅데이터는 크기(Volume)·속도(Velocity)·다양성(Variety), 3V로 설명된다",
+          "목표 이해 → 계획 → 수집 → 전처리 → 저장의 5단계를 거쳐 만들어진다",
+          "시간·분포·관계 시각화로 표현하며, 무분별한 수집은 사생활 침해나 잘못된 의사 결정으로 이어질 수 있다"
+        ],
+        concepts:[
+          {t:"빅데이터의 3V", b:"일반 데이터로는 다루기 힘들 만큼 규모가 큰 데이터 모음입니다. <b>크기(Volume)</b>가 방대하고, <b>속도(Velocity)</b>가 빠르게 생성·처리되며, 정형·비정형을 아우르는 <b>다양성(Variety)</b>을 가집니다."},
+          {t:"수집 과정", b:"목표 이해 → 수집 계획 → 실제 수집 → <b>전처리</b>(불필요·오류 데이터 정리) → 저장의 5단계를 거칩니다. 전처리를 잘해야 분석 결과의 신뢰도가 높아집니다."},
+          {t:"수집 방법", b:"직접 수집(센서, 설문 조사)과 온라인 수집(크롤링·스크래핑, 공공데이터 활용)으로 나뉩니다. 크롤링은 데이터 위치를 탐색하고, 스크래핑은 원하는 데이터를 실제로 추출합니다."},
+          {t:"시각화 방법", b:"시간에 따른 변화는 <b>시간 시각화</b>(꺾은선그래프), 항목별 비중은 <b>분포 시각화</b>(원그래프, 워드클라우드), 두 변수의 관계는 <b>관계 시각화</b>(산점도, 버블차트)로 표현합니다."},
+          {t:"활용의 그림자", b:"무분별한 수집은 사생활 침해로, 검증되지 않은 데이터·기법은 잘못된 의사 결정으로 이어질 수 있습니다. 해킹에 대비한 보안도 함께 챙겨야 합니다."}
+        ],
+        quiz:[
+          {q:"빅데이터를 설명하는 대표적인 3V에 해당하지 않는 것은?", opts:["Volume(크기)","Velocity(속도)","Variety(다양성)","Vision(비전)"], a:3, e:"빅데이터의 3대 특성은 크기·속도·다양성이며 비전(Vision)은 해당하지 않습니다."},
+          {q:"수집한 빅데이터에서 중복되거나 잘못된 값을 정리하는 단계는?", opts:["계획 세우기","수집하기","전처리하기","저장하기"], a:2, e:"전처리 단계에서 불필요하거나 오류가 있는 데이터를 제거하고 형식을 정리합니다."},
+          {q:"두 변수 사이의 상관관계를 파악하기 좋은 시각화 방법은?", opts:["꺾은선그래프","원그래프","워드클라우드","산점도"], a:3, e:"산점도는 두 데이터 속성 간의 관계·패턴을 점으로 흩뿌려 보여주는 관계 시각화입니다."},
+          {q:"인터넷에서 원하는 데이터를 실제로 추출해 오는 온라인 수집 방법은?", opts:["크롤링","스크래핑","설문 조사","센서 수집"], a:1, e:"크롤링이 데이터의 위치를 탐색한다면, 스크래핑은 필요한 데이터를 실제로 뽑아옵니다."}
+        ]
+      }
+    ]
+  },
+  {
+    id:"III", roman:"Ⅲ", title:"알고리즘과 프로그래밍", accent:"#FFFFBA", accentStrong:"#D6B92E",
+    desc:"문제를 컴퓨터가 풀 수 있는 절차로 바꾸는 알고리즘 설계와, 그것을 코드로 옮기는 파이썬 프로그래밍을 배웁니다.",
+    chapters:[
+      {
+        id:"III-1", icon:"🧮", title:"알고리즘", sub:"문제 분해, 정렬·탐색, 효율성 비교",
+        pages:[
+          {title:"문제를 푸는 네 단계", html:`
+            <p>컴퓨팅 시스템으로 문제를 해결하는 과정은 대체로 네 단계를 거친다. 먼저 문제의 초기 상태·현재 상태·목표 상태를 정리하며 <b>이해·분석</b>하고, 해결 절차를 정리하는 <b>알고리즘 설계</b>를 거쳐, 이를 실제로 <b>프로그램으로 작성·실행</b>한 뒤, 결과를 살펴보며 <b>수정·보완</b>한다.</p>
+            <p>문제가 복잡할수록 한 번에 풀기는 어렵다. 그래서 큰 문제를 다루기 쉬운 작은 문제로 나누는 <b>문제 분해</b>와, 핵심 요소를 표나 그림으로 정리하는 <b>모델링</b> 과정이 큰 도움이 된다.</p>
+          `},
+          {title:"알고리즘이라고 부르려면", html:`
+            <p><b>알고리즘</b>은 문제를 해결하는 과정과 방법을 순서대로 설명하거나 표현한 것이다. 다만 아무 절차나 알고리즘이 되는 것은 아니다. 실행 가능해야 하고(수행 가능성), 데이터를 받을 수 있어야 하며(입력), 결과를 내놓아야 하고(출력), 각 단계가 명확해야 하며(명확성), 언젠가는 끝나야 한다(유한성)는 다섯 조건을 모두 만족해야 한다.</p>
+            <p>알고리즘은 일상 언어로 쓰는 <b>자연어</b>, 프로그래밍 언어와 비슷한 형식으로 쓰는 <b>의사 코드</b>, 약속된 기호로 흐름을 표현하는 <b>순서도</b>로 나타낼 수 있다. 알고리즘 내부의 흐름은 위에서 아래로 실행되는 <b>순차 구조</b>, 조건이 참인 동안 되풀이하는 <b>반복 구조</b>, 조건에 따라 다르게 실행되는 <b>선택 구조</b> 세 가지로 제어된다.</p>
+          `},
+          {title:"데이터를 순서대로 세우기: 정렬", html:`
+            <p><b>정렬</b>은 데이터를 특정 기준에 따라 순서대로 나열하는 것이다. 대표적인 정렬 방법 세 가지를 살펴보자.</p>
+            <ul>
+              <li><b>버블 정렬</b> — 이웃한 두 값을 계속 비교·교환해, 가장 큰 값을 뒤로 밀어낸다. 이해하기 쉽지만 데이터가 많으면 느려진다.</li>
+              <li><b>선택 정렬</b> — 정렬되지 않은 부분에서 최솟값을 찾아 맨 앞자리와 교환하는 과정을 반복한다.</li>
+              <li><b>삽입 정렬</b> — 이미 정렬된 부분에 새 데이터가 들어갈 알맞은 자리를 찾아 끼워 넣는다. 데이터가 적을 때 특히 효율적이다.</li>
+            </ul>
+          `},
+          {title:"원하는 데이터 찾아내기: 탐색", html:`
+            <p><b>탐색</b>은 많은 데이터 중에서 원하는 데이터를 찾는 것이다.</p>
+            <p><b>순차 탐색</b>은 데이터를 처음부터 하나씩 순서대로 비교하며 찾는 방법이다. 데이터가 정렬되어 있지 않아도 쓸 수 있지만, 데이터가 많으면 그만큼 느려진다.</p>
+            <p><b>이진 탐색</b>은 정렬된 데이터에서 중간값과 비교해 가며 탐색 범위를 절반씩 좁혀 나간다. 데이터가 미리 정렬되어 있어야 한다는 조건이 있지만, 그만큼 순차 탐색보다 훨씬 빠르게 원하는 값을 찾아낼 수 있다.</p>
+          `},
+          {title:"더 나은 알고리즘을 고르는 기준", html:`
+            <p>같은 문제도 해결 방법에 따라 걸리는 시간과 필요한 자원이 크게 달라진다. 알고리즘의 성능을 비교할 때는 필요한 메모리양을 따지는 <b>공간 복잡도</b>와, 연산 횟수로 속도를 가늠하는 <b>시간 복잡도</b>를 함께 살펴본다.</p>
+            <p>예를 들어 1부터 100까지 더할 때, 하나씩 차례로 더하면 99번의 덧셈이 필요하지만, 1과 100을 더한 값에 50을 곱하는 방법을 쓰면 단 두 번의 연산으로 끝난다. 이렇듯 문제를 어떻게 접근하느냐에 따라 효율은 크게 달라질 수 있다.</p>
+          `},
+          {title:"이 절에서 확인할 것", html:`
+            <ul>
+              <li>문제 해결은 이해·분석 → 설계 → 작성·실행 → 수정·보완의 네 단계를 따른다.</li>
+              <li>알고리즘은 수행 가능성·입력·출력·명확성·유한성 다섯 조건을 만족해야 한다.</li>
+              <li>정렬에는 버블·선택·삽입 정렬이, 탐색에는 순차·이진 탐색이 있다.</li>
+              <li>알고리즘의 효율은 시간 복잡도와 공간 복잡도로 비교한다.</li>
+            </ul>
+          `}
+        ],
+        summary:[
+          "문제 해결은 이해·분석 → 설계 → 작성·실행 → 수정·보완의 4단계이며, 복잡한 문제는 분해·모델링으로 다룬다",
+          "정렬에는 버블·선택·삽입 정렬이, 탐색에는 순차·이진 탐색이 있다 — 이진 탐색이 훨씬 빠르다",
+          "알고리즘 효율은 시간 복잡도(속도)와 공간 복잡도(메모리)로 비교한다"
+        ],
+        concepts:[
+          {t:"문제 해결 4단계", b:"문제 이해·분석(초기/현재/목표 상태 정리) → 알고리즘 설계 → 프로그램 작성·실행 → 수정·보완. 복잡한 문제는 작은 문제로 <b>분해</b>하고 <b>모델링</b>(표·그림 등으로 구조화)하면 다루기 쉬워집니다."},
+          {t:"알고리즘의 5조건과 표현", b:"수행 가능성·입력·출력·명확성·유한성을 갖춰야 알고리즘입니다. <b>자연어</b>, <b>의사 코드</b>, <b>순서도</b>로 표현하며, 제어 구조는 순차·반복·선택 세 가지가 기본입니다."},
+          {t:"정렬 알고리즘 3종", b:"<b>버블 정렬</b>은 이웃한 값을 비교해 계속 교환, <b>선택 정렬</b>은 최솟값을 찾아 앞으로 보내기, <b>삽입 정렬</b>은 정렬된 부분에 알맞은 위치를 찾아 끼워넣기입니다. 셋 다 구현은 간단하지만 데이터가 많으면 느려집니다."},
+          {t:"탐색 알고리즘 2종", b:"<b>순차 탐색</b>은 처음부터 하나씩 비교(정렬 불필요, 느림). <b>이진 탐색</b>은 정렬된 데이터에서 중간값과 비교해 범위를 절반씩 좁혀가며 찾아(훨씬 빠름) 큰 데이터에 유리합니다."},
+          {t:"알고리즘 효율성", b:"필요한 메모리량을 따지는 <b>공간 복잡도</b>와, 연산 횟수로 속도를 가늠하는 <b>시간 복잡도</b>로 성능을 비교합니다. 같은 문제도 접근 방식에 따라 걸리는 시간과 자원이 크게 달라집니다."}
+        ],
+        quiz:[
+          {q:"이웃한 두 값을 반복해서 비교·교환하며 가장 큰 값을 뒤로 보내는 정렬은?", opts:["선택 정렬","삽입 정렬","버블 정렬","이진 탐색"], a:2, e:"버블 정렬은 인접한 값을 계속 비교·교환해 큰 값을 뒤쪽으로 밀어내는 방식입니다."},
+          {q:"정렬된 데이터에서 중간값과 비교하며 탐색 범위를 절반씩 좁혀가는 방법은?", opts:["순차 탐색","이진 탐색","버블 정렬","선택 정렬"], a:1, e:"이진 탐색은 정렬된 데이터를 전제로 중간값과 비교해 범위를 빠르게 좁혀갑니다."},
+          {q:"복잡한 문제를 해결 가능한 작은 단위로 나누는 과정을 무엇이라 하는가?", opts:["모델링","문제 분해","자동화","디버깅"], a:1, e:"문제 분해는 큰 문제를 다루기 쉬운 작은 문제로 쪼개는 과정입니다."},
+          {q:"알고리즘 성능을 연산 횟수 기준으로 평가하는 지표는?", opts:["공간 복잡도","시간 복잡도","압축률","정확도"], a:1, e:"시간 복잡도는 알고리즘이 수행하는 연산 횟수를 기준으로 효율성을 평가합니다."}
+        ]
+      },
+      {
+        id:"III-2", icon:"💻", title:"프로그래밍", sub:"파이썬 기초 문법과 제어 구조·함수·클래스",
+        pages:[
+          {title:"컴퓨터에게 명령을 내리는 언어", html:`
+            <p>알고리즘을 설계했다면, 이제는 컴퓨터가 실제로 실행할 수 있는 형태로 옮겨야 한다. 문제 해결 절차를 컴퓨터가 이해할 수 있는 명령어 모음으로 정리한 것을 <b>프로그램</b>이라 하고, 이를 만드는 과정을 <b>프로그래밍</b>이라 한다.</p>
+            <p>프로그램을 작성할 때 쓰는 언어를 <b>프로그래밍 언어</b>라고 한다. 이 책에서 다루는 <code>파이썬(Python)</code>은 문법이 간단해 배우기 쉬우면서도, 데이터 분석부터 인공지능까지 폭넓게 쓰이는 언어다.</p>
+          `},
+          {title:"데이터를 담는 상자, 변수와 자료형", html:`
+            <p><b>변수</b>는 프로그램이 실행되는 동안 데이터를 담아 두는 상자와 같다. 변수에 값을 넣으면, 이후 그 변수의 이름으로 값을 자유롭게 꺼내 쓸 수 있다.</p>
+            <p>변수에 담기는 데이터는 성격에 따라 <b>자료형</b>이 다르다. 소수점 없는 숫자는 정수형, 소수점이 있는 숫자는 실수형, 문자들의 모음은 문자열, 참과 거짓을 나타내는 값은 불형이라 부른다. 서로 다른 자료형끼리 무작정 연산하면 오류가 나기 쉬우므로, 어떤 자료형인지 항상 신경 써야 한다.</p>
+          `},
+          {title:"프로그램의 흐름을 정하는 세 가지 구조", html:`
+            <p>프로그램은 기본적으로 위에서 아래로 차례차례 실행되는 <b>순차 구조</b>를 따른다. 하지만 상황에 따라 흐름을 바꿔야 할 때가 있다.</p>
+            <p>조건이 참인 동안 같은 명령을 계속 반복하고 싶을 때는 <code>while</code>이나 <code>for</code>로 만드는 <b>반복 구조</b>를 쓴다. 조건에 따라 서로 다른 코드를 실행하고 싶을 때는 <code>if / elif / else</code>로 만드는 <b>선택 구조</b>를 쓴다. 이 세 가지 구조를 자유롭게 조합할 수 있게 되면, 훨씬 복잡한 문제도 프로그램으로 풀어낼 수 있다.</p>
+          `},
+          {title:"여러 데이터를 한 번에 담는 리스트", html:`
+            <p>학생 한 명의 점수가 아니라 반 전체 학생들의 점수를 다뤄야 한다면 어떻게 해야 할까? 이럴 때 변수를 수십 개 만드는 대신, 여러 데이터를 하나로 묶어 관리할 수 있는 <b>리스트</b>를 사용한다.</p>
+            <p>리스트의 각 값은 0부터 시작하는 <b>인덱스</b>로 구분되며, 이 번호로 원하는 값을 꺼내거나 바꿀 수 있다. <code>append</code>로 요소를 추가하고, <code>remove</code>로 요소를 지우는 식으로 리스트 내용을 자유롭게 다룰 수 있다.</p>
+          `},
+          {title:"반복되는 코드를 하나로 묶는 함수", html:`
+            <p>같은 계산을 여러 번 반복해서 써야 한다면, 그때마다 코드를 새로 적는 것은 비효율적이다. <code>def</code>로 정의하는 <b>함수</b>는 특정 기능을 하나의 덩어리로 묶어, 필요할 때마다 이름만 불러 재사용할 수 있게 해 준다.</p>
+            <p>함수 안에서 선언한 <b>지역 변수</b>는 그 함수가 실행되는 동안만 존재했다가 사라지고, 함수 밖에서 선언한 <b>전역 변수</b>는 프로그램 전체에서 계속 사용할 수 있다. 이 둘을 구분해서 쓰는 것이 중요하다.</p>
+          `},
+          {title:"객체를 찍어내는 설계도, 클래스", html:`
+            <p>여러 개의 비슷한 객체를 만들어야 할 때는 <b>클래스</b>를 활용한다. 클래스는 객체가 가져야 할 속성과 기능을 미리 정의해 둔 일종의 설계도이며, 이 설계도로 실제로 만들어진 객체를 <b>인스턴스</b>라고 부른다.</p>
+            <p>클래스로 인스턴스를 만들 때 자동으로 호출되어 초깃값을 설정해 주는 함수가 <code>__init__</code>, 즉 <b>생성자</b>다. 같은 클래스에서 나온 인스턴스라도 각자 다른 값을 가질 수 있다는 점이 클래스의 큰 장점이다.</p>
+          `},
+          {title:"이 절에서 확인할 것", html:`
+            <ul>
+              <li>프로그램은 문제 해결 절차를 컴퓨터가 이해할 명령어로 옮긴 것이다.</li>
+              <li>변수는 자료형(정수·실수·문자열·불형)에 맞는 데이터를 담는다.</li>
+              <li>순차·반복·선택 구조로 프로그램의 흐름을 제어한다.</li>
+              <li>리스트는 여러 데이터를, 함수는 반복 코드를, 클래스는 비슷한 객체들을 효율적으로 다루게 해 준다.</li>
+            </ul>
+          `}
+        ],
+        summary:[
+          "변수는 정수·실수·문자열·불형 같은 자료형의 데이터를 담고, 순차·반복·선택 구조로 흐름을 제어한다",
+          "리스트는 여러 데이터를 인덱스로 관리하고, 함수는 반복되는 코드를 묶어 재사용하게 해준다",
+          "클래스는 객체의 설계도이고, 인스턴스는 그 설계도로 실제 만들어진 객체다"
+        ],
+        concepts:[
+          {t:"변수와 자료형", b:"변수는 데이터를 담는 상자이며, 파이썬의 대표 자료형은 <code>정수형</code>·<code>실수형</code>·<code>문자열</code>·<code>불형(True/False)</code>입니다. 서로 다른 자료형끼리 연산하면 오류가 나기 쉽습니다."},
+          {t:"제어 구조 3형제", b:"<code>순차</code>는 위에서 아래로 실행, <code>반복</code>은 <code>while</code>·<code>for</code>로 조건이 참인 동안 되풀이, <code>선택</code>은 <code>if / elif / else</code>로 조건에 따라 다른 코드를 실행합니다."},
+          {t:"리스트와 2차원 리스트", b:"여러 데이터를 <code>[ ]</code>로 묶은 것이 리스트이며, 인덱스(0부터 시작)로 값을 꺼내거나 <code>append</code>·<code>insert</code>·<code>remove</code>로 요소를 다룹니다. 리스트 안에 리스트를 넣으면 표처럼 행·열로 접근할 수 있습니다."},
+          {t:"함수와 변수의 범위", b:"<code>def</code>로 정의한 함수는 반복되는 코드를 한 덩어리로 묶어 재사용하게 해줍니다. 함수 안에서 선언한 <b>지역 변수</b>는 함수 밖에서 쓸 수 없고, 함수 밖에서 선언한 <b>전역 변수</b>는 프로그램 전체에서 쓸 수 있습니다."},
+          {t:"클래스와 인스턴스", b:"클래스는 객체를 찍어내는 설계도이고, 클래스로 만든 실제 객체가 <b>인스턴스</b>입니다. <code>__init__</code>은 인스턴스가 생성될 때 자동으로 호출되는 생성자로 초기값을 설정합니다."}
+        ],
+        quiz:[
+          {q:"조건이 참인 동안 명령을 반복해서 실행하는 파이썬 반복문이 아닌 것은?", opts:["while","for","if","range()를 이용한 for"], a:2, e:"if는 조건에 따라 실행 여부를 정하는 선택 구조이며, 반복문이 아닙니다."},
+          {q:"함수 안에서 선언되어 함수가 끝나면 사라지는 변수를 무엇이라 하는가?", opts:["전역 변수","지역 변수","클래스 변수","상수"], a:1, e:"지역 변수는 함수 호출 시 생성되었다가 함수 실행이 끝나면 사라집니다."},
+          {q:"클래스의 인스턴스가 만들어질 때 자동으로 호출되어 초기값을 설정하는 함수는?", opts:["__init__","def main","self","import"], a:0, e:"__init__은 생성자로, 인스턴스가 생성되는 순간 자동 실행되어 속성을 초기화합니다."},
+          {q:"리스트 my_list = [10, 20, 30]에서 my_list[1]의 값은?", opts:["10","20","30","오류 발생"], a:1, e:"파이썬의 인덱스는 0부터 시작하므로 인덱스 1은 두 번째 값인 20입니다."}
+        ]
+      }
+    ]
+  },
+  {
+    id:"IV", roman:"Ⅳ", title:"인공지능", accent:"#BAFFC9", accentStrong:"#2F9457",
+    desc:"인공지능과 지능 에이전트의 개념, 그리고 데이터로 스스로 학습하는 기계학습의 원리를 다룹니다.",
+    chapters:[
+      {
+        id:"IV-1", icon:"🤖", title:"인공지능과 지능 에이전트", sub:"AI의 개념과 지능 에이전트의 동작 원리",
+        pages:[
+          {title:"기계가 인간처럼 생각한다는 것", html:`
+            <p>병원에서 영상을 보고 진단을 돕고, 도로에서 스스로 방향을 판단해 달리고, 학생마다 다른 학습 자료를 추천하는 기술의 공통점은 무엇일까? 바로 <b>인공지능(AI)</b>이다. 인공지능은 인간의 학습·추론·지각 활동을 컴퓨터 프로그램으로 구현한 기술로, 의료·교통·교육 등 사회 곳곳에서 이미 활발히 쓰이고 있다.</p>
+          `},
+          {title:"인간과 인공지능, 누가 무엇을 잘할까", html:`
+            <p>인공지능은 방대한 데이터를 지치지 않고 빠르게 처리하는 데 강하다. 똑같은 작업을 반복해도 지치지 않고, 많은 데이터를 한꺼번에 기억하고 분석할 수 있다.</p>
+            <p>반면 인간은 직관과 감성이 필요한 창의적인 판단에서 여전히 강점을 지닌다. 또한 인공지능이 학습하는 데이터에 치우침이 없는지 점검하고 관리하는 역할도 인간의 몫이다. 그래서 인공지능과 인간은 서로의 강점으로 부족한 부분을 채워 주는 <b>상호·보완적 관계</b>를 맺는 것이 바람직하다고 여겨진다.</p>
+          `},
+          {title:"스스로 판단해서 움직이는 존재, 지능 에이전트", html:`
+            <p>청소기나 세탁기처럼 특정한 일을 대신 해 주는 것을 <b>에이전트</b>라고 한다. 여기에 인공지능을 결합해, 센서로 주변 환경을 인식하고 학습한 내용을 바탕으로 스스로 판단해 행동하는 것을 <b>지능 에이전트</b>라고 한다. 로봇 청소기, 자율주행 자동차, 지능형 CCTV, 인공지능 스피커가 대표적인 예다.</p>
+            <p>일반 에이전트는 정해진 규칙대로만 움직이지만, 지능 에이전트는 학습을 통해 미리 정의되지 않은 새로운 상황에서도 유사한 경험을 바탕으로 적절히 대응할 수 있다는 점이 다르다.</p>
+          `},
+          {title:"지능 에이전트가 움직이는 방식", html:`
+            <p>지능 에이전트는 <b>인식 → 학습 → 추론 → 행동</b>의 흐름으로 동작한다. 자율주행 자동차를 예로 들어보자.</p>
+            <p>센서와 카메라로 도로의 차량·보행자·신호등을 <b>인식</b>하고, 그렇게 모은 데이터를 계속 <b>학습</b>한다. 이를 바탕으로 지금 멈춰야 할지 커브를 돌아야 할지 <b>추론</b>해서 판단을 내리고, 마지막으로 브레이크나 핸들을 조작해 실제로 <b>행동</b>한다. 이 과정을 끊임없이 반복하며 목표를 향해 나아간다.</p>
+          `},
+          {title:"지능 에이전트를 지능 에이전트답게 만드는 특성", html:`
+            <p>지능 에이전트는 다음 다섯 가지 특성을 지닌다.</p>
+            <ul>
+              <li><b>자율성</b> — 사람의 직접적인 개입 없이 스스로 판단해 동작한다.</li>
+              <li><b>능동성</b> — 단순히 반응만 하는 것이 아니라, 목표를 이루기 위해 주도적으로 행동한다.</li>
+              <li><b>사회성</b> — 사람이나 다른 에이전트와 정보를 주고받으며 상호작용한다.</li>
+              <li><b>시간 연속성</b> — 한 번의 명령으로 끝나지 않고, 작업을 계속 이어 간다.</li>
+              <li><b>반응성</b> — 주변 환경이 바뀌면 그에 맞춰 즉각적으로 대응한다.</li>
+            </ul>
+          `},
+          {title:"이 절에서 확인할 것", html:`
+            <ul>
+              <li>인공지능은 인간의 학습·추론·지각을 컴퓨터로 구현한 기술이다.</li>
+              <li>인간과 인공지능은 서로의 강점을 살리는 상호·보완적 관계가 바람직하다.</li>
+              <li>지능 에이전트는 인식→학습→추론→행동의 흐름으로 스스로 판단해 움직인다.</li>
+              <li>자율성·능동성·사회성·시간 연속성·반응성이 지능 에이전트의 핵심 특성이다.</li>
+            </ul>
+          `}
+        ],
+        summary:[
+          "인공지능은 학습·추론·지각을 컴퓨터로 구현한 기술로, 인간과는 서로의 강점을 살리는 상호·보완적 관계가 바람직하다",
+          "지능 에이전트는 인식 → 학습 → 추론 → 행동의 흐름으로 스스로 판단해 움직인다",
+          "자율성·능동성·사회성·시간 연속성·반응성이 지능 에이전트의 핵심 특성이다"
+        ],
+        concepts:[
+          {t:"인공지능이란", b:"인간의 학습·추론·지각 활동을 컴퓨터 프로그램으로 구현한 기술입니다. 의료(진단 보조), 교통(자율주행), 교육(맞춤형 학습) 등 사회 전반에서 활용되고 있습니다."},
+          {t:"인간과 인공지능의 관계", b:"인공지능은 방대한 데이터를 지치지 않고 빠르게 처리하는 데 강점이 있고, 인간은 직관·감성이 필요한 창의적 판단과 데이터 편향 같은 문제를 관리하는 역할을 맡는 <b>상호·보완적 관계</b>가 바람직합니다."},
+          {t:"지능 에이전트", b:"단순히 일을 대신하는 <b>에이전트</b>에 인공지능을 더해, 센서로 환경을 인식하고 학습한 것을 바탕으로 스스로 판단해 행동하는 것이 <b>지능 에이전트</b>입니다."},
+          {t:"동작 원리", b:"환경 인식(센서로 데이터 수집) → 학습(규칙 찾기) → 추론(행동 결정) → 행동(구동기 작동)의 흐름으로 동작하며, 이 과정을 반복해 목표를 달성합니다."},
+          {t:"지능 에이전트의 특성", b:"스스로 판단하는 <b>자율성</b>, 목표를 향해 주도적으로 움직이는 <b>능동성</b>, 사람·다른 에이전트와 소통하는 <b>사회성</b>, 작업을 이어가는 <b>시간 연속성</b>, 환경 변화에 즉각 대응하는 <b>반응성</b>을 갖습니다."}
+        ],
+        quiz:[
+          {q:"인간과 인공지능의 바람직한 관계로 가장 적절한 설명은?", opts:["인공지능이 모든 판단을 전담해야 한다","서로의 강점을 살리는 상호·보완적 관계여야 한다","인간이 모든 데이터 처리를 직접 해야 한다","둘은 서로 무관하게 작동해야 한다"], a:1, e:"인공지능의 처리 능력과 인간의 창의적 판단·관리 역할이 서로를 보완하는 관계가 바람직합니다."},
+          {q:"지능 에이전트가 사람이나 다른 에이전트와 통신하며 상호작용하는 특성은?", opts:["자율성","능동성","사회성","반응성"], a:2, e:"사회성은 통신 장치를 통해 사람이나 다른 에이전트와 정보를 주고받는 특성입니다."},
+          {q:"지능 에이전트의 동작 순서로 옳은 것은?", opts:["행동→인식→학습→추론","인식→학습→추론→행동","추론→인식→행동→학습","학습→행동→인식→추론"], a:1, e:"센서로 환경을 인식하고, 학습한 뒤, 추론으로 행동을 결정하고, 실제로 행동합니다."},
+          {q:"에이전트와 구분되는 지능 에이전트만의 특징은?", opts:["정해진 규칙만 그대로 따른다","환경을 인식하고 스스로 학습·판단한다","항상 사람의 직접 조작이 필요하다","데이터를 저장만 하고 활용하지 않는다"], a:1, e:"지능 에이전트는 인식한 데이터를 학습해 스스로 판단하고 행동한다는 점에서 일반 에이전트와 다릅니다."}
+        ]
+      },
+      {
+        id:"IV-2", icon:"🧠", title:"기계학습", sub:"지도학습·비지도학습과 문제 해결 과정",
+        pages:[
+          {title:"데이터로 스스로 배우는 컴퓨터", html:`
+            <p>사람이 문제 해결 규칙을 일일이 프로그램에 입력하는 대신, 컴퓨터가 데이터를 학습해 스스로 규칙을 찾아내는 기술을 <b>기계학습</b>이라고 한다. 기계학습은 데이터를 기반으로 학습하기 때문에, 문제 해결에 적합한 데이터를 많이 확보할수록 성능이 좋아진다.</p>
+            <p>오늘날 기계학습은 개인 맞춤형 추천, 음성 인식, 자율주행처럼 이미 우리 일상 깊숙이 들어와 있다.</p>
+          `},
+          {title:"정답을 알려주고 배우기: 지도학습", html:`
+            <p><b>지도학습</b>은 입력 데이터와 정답(레이블)을 함께 주고 학습시키는 방법이다. 지도학습으로 만들 수 있는 모델은 크게 두 가지다.</p>
+            <p><b>분류</b>는 새로 입력되는 데이터가 미리 정해진 범주 중 어디에 속하는지 구별하는 것이다. 스팸 메일과 정상 메일을 가려내거나, 사진 속 동물의 종을 구분하는 문제가 여기에 해당한다. <b>회귀</b>는 데이터 속성 사이의 관계를 분석해 연속적인 값을 예측하는 것이다. 기온에 따른 아이스크림 판매량을 예측하는 문제가 대표적이다.</p>
+          `},
+          {title:"정답 없이 스스로 배우기: 비지도학습과 강화 학습", html:`
+            <p><b>비지도학습</b>은 정답 없이 입력 데이터만 주고 학습시키는 방법이다. 데이터가 스스로 지닌 특성에서 패턴을 찾아내며, 비슷한 데이터끼리 무리를 짓는 <b>군집화</b>가 대표적이다. 취향이 비슷한 사용자를 묶어 콘텐츠를 추천하는 서비스가 이 방식을 활용한다.</p>
+            <p><b>강화 학습</b>은 아예 정답을 주지 않고, 행동에 대한 보상과 벌점을 통해 더 나은 선택을 스스로 찾아가게 하는 학습 방식이다. 게임 인공지능이나 바둑 인공지능이 강화 학습으로 만들어진 대표적인 예다.</p>
+          `},
+          {title:"기계학습으로 문제를 푸는 과정", html:`
+            <p>기계학습 모델은 다음과 같은 절차를 거쳐 만들어진다.</p>
+            <p>먼저 <b>문제를 정의</b>하고, 문제 해결에 필요한 <b>데이터를 수집</b>한다. 수집한 데이터에서 불필요한 부분을 정리하는 <b>전처리</b>를 거쳐, 문제 유형에 맞는 <b>기계학습 모델을 선정</b>한다. 이 모델에 데이터를 넣어 <b>학습</b>시켜 기계학습 모델을 만들고, 성능이 기대에 못 미치면 데이터를 보강하거나 조건을 조정해 <b>성능을 평가하고 개선</b>한다. 마지막으로 완성된 모델을 실제 문제에 <b>적용</b>한다.</p>
+          `},
+          {title:"이 절에서 확인할 것", html:`
+            <ul>
+              <li>기계학습은 데이터를 학습해 스스로 규칙(모델)을 찾는 기술이다.</li>
+              <li>지도학습은 정답이 있는 데이터로 분류·회귀 문제를 푼다.</li>
+              <li>비지도학습(군집화)과 강화 학습(보상 기반)은 정답 없이 스스로 규칙을 찾는다.</li>
+              <li>문제 정의부터 모델 적용까지, 여러 단계를 거쳐 기계학습 모델이 완성된다.</li>
+            </ul>
+          `}
+        ],
+        summary:[
+          "기계학습은 데이터를 학습해 스스로 규칙을 찾는 기술로, 지도학습(정답 O)·비지도학습(정답 X, 군집화)·강화 학습(보상 기반)으로 나뉜다",
+          "지도학습은 범주를 나누는 분류와, 연속된 값을 예측하는 회귀에 쓰인다",
+          "문제 정의 → 데이터 수집·전처리 → 모델 선정·학습 → 성능 평가·개선의 순서로 모델을 만든다"
+        ],
+        concepts:[
+          {t:"기계학습이란", b:"사람이 규칙을 일일이 코딩하는 대신, 컴퓨터가 데이터를 학습해 스스로 규칙(모델)을 찾아내는 기술입니다. 데이터가 많고 질이 좋을수록 성능이 좋아집니다."},
+          {t:"지도학습", b:"입력 데이터와 정답(레이블)을 함께 주고 학습시킵니다. 범주를 구별하는 <b>분류</b>(스팸 메일 분류 등)와 연속적인 값을 예측하는 <b>회귀</b>(판매량 예측 등)에 쓰입니다."},
+          {t:"비지도학습", b:"정답 없이 입력 데이터만 주고 학습시켜, 데이터 스스로의 특성에서 패턴을 찾습니다. 비슷한 데이터끼리 묶는 <b>군집화</b>가 대표적입니다(예: 취향이 비슷한 사용자 그룹 묶기)."},
+          {t:"강화 학습", b:"미리 정답을 주지 않고, 행동에 대한 보상·벌점을 통해 더 나은 행동을 스스로 찾아가게 하는 학습 방식입니다. 게임 인공지능, 자율주행 등에 활용됩니다."},
+          {t:"기계학습 문제 해결 과정", b:"문제 정의 → 데이터 수집 → 데이터 전처리 → 모델 선정 → 학습 및 모델 생성 → 성능 평가·개선 → 실제 적용의 순서로 진행합니다. 성능이 낮으면 데이터를 더 모으거나 조건을 바꿔 다시 학습시킵니다."}
+        ],
+        quiz:[
+          {q:"입력 데이터와 정답(레이블)을 함께 학습시키는 기계학습 유형은?", opts:["지도학습","비지도학습","강화 학습","군집화"], a:0, e:"지도학습은 정답이 있는 데이터를 학습해 분류나 회귀 문제를 해결합니다."},
+          {q:"레이블 없이 비슷한 데이터끼리 스스로 무리를 짓는 방법은?", opts:["분류","회귀","군집화","강화 학습"], a:2, e:"군집화는 비지도학습의 대표적인 방법으로, 정답 없이 데이터의 유사성을 기준으로 그룹을 만듭니다."},
+          {q:"과거 기온 데이터를 바탕으로 내일의 기온(연속적인 수치)을 예측하는 문제에 알맞은 모델은?", opts:["분류 모델","회귀 모델","군집화 모델","강화 학습 모델"], a:1, e:"연속적인 수치를 예측하는 문제는 회귀 모델로 다룹니다."},
+          {q:"기계학습 모델의 성능이 낮게 나왔을 때 가장 먼저 시도할 수 있는 개선 방법은?", opts:["문제 정의를 없앤다","데이터를 추가로 수집하거나 조건을 바꿔 재학습한다","모델을 삭제하고 끝낸다","레이블을 모두 지운다"], a:1, e:"성능이 낮으면 데이터를 보강하거나 학습 조건을 조정해 모델을 다시 학습시켜 개선합니다."}
+        ]
+      }
+    ]
+  },
+  {
+    id:"V", roman:"Ⅴ", title:"디지털 문화", accent:"#BAE1FF", accentStrong:"#2E6B9E",
+    desc:"디지털 기술이 사회와 진로에 미치는 영향, 그리고 정보를 안전하게 공유·보호하는 방법을 배웁니다.",
+    chapters:[
+      {
+        id:"V-1", icon:"🌐", title:"디지털 사회", sub:"디지털 기술의 사회적 영향과 미래 진로",
+        pages:[
+          {title:"우리 삶 속에 스며든 디지털 기술", html:`
+            <p>데이터를 저장하고 처리하며 정보를 공유할 때 쓰는 장치와 시스템을 <b>디지털 기술</b>이라 부른다. 인터넷에 연결된 서버에 데이터를 저장해 언제든 꺼내 쓰는 <b>클라우드</b>, 사물끼리 실시간으로 데이터를 주고받는 <b>사물 인터넷</b>, 학습하고 추론하는 <b>인공지능</b>, 방대한 데이터를 다루는 <b>빅데이터</b>가 서로 융합되며 사회를 빠르게 바꾸고 있다.</p>
+          `},
+          {title:"디지털 기술이 바꾸는 사회 곳곳", html:`
+            <p>디지털 기술은 사회 거의 모든 분야에 스며들고 있다. 의료에서는 인공지능이 진단을 돕고 3D 프린터로 의족을 만들며, 교육에서는 디지털 교과서와 인공지능 기반 맞춤형 학습이 자리 잡고 있다. 금융에서는 스마트 기기로 은행 업무를 보는 핀테크가, 산업에서는 자동화된 스마트 팩토리가 생산성을 끌어올리고 있다.</p>
+          `},
+          {title:"편리함 뒤에 드리운 그림자", html:`
+            <p>디지털 기술이 가져오는 변화가 마냥 긍정적이지만은 않다. 빅데이터 기술로 정보를 쉽게 다룰 수 있게 되면서, 무분별한 데이터 수집으로 인한 <b>개인 정보·저작권 침해</b> 문제가 함께 늘고 있다. 또한 디지털 기술을 자유롭게 다루는 사람과 그렇지 못한 사람 사이의 <b>디지털 격차</b> 역시 사회적 과제로 떠오르고 있다. 그래서 디지털 사회를 안전하게 살아가려면, 기술이 주는 편리함뿐 아니라 이런 그림자도 함께 인식하는 균형 잡힌 시각이 필요하다.</p>
+          `},
+          {title:"디지털 기술과 나의 진로", html:`
+            <p>디지털 기술의 발전은 진로에도 큰 변화를 가져오고 있다. 사물 인터넷·인공지능·데이터 과학·보안·디자인처럼 직접 관련된 분야는 물론, 어떤 진로를 택하든 디지털 소양과 <b>디지털 리터러시</b>가 요구되는 시대가 되었다.</p>
+            <p>동시에 스마트 도시 전문가, 로봇 윤리학자, 블록체인 시스템 개발자처럼 예전에는 없던 직업이 새로 생겨나고 있다. 앞으로는 반복적인 업무가 자동화되는 대신, 기술을 이해하고 창의적으로 활용하는 능력을 갖춘 사람에 대한 수요가 더 커질 것으로 보인다.</p>
+          `},
+          {title:"이 절에서 확인할 것", html:`
+            <ul>
+              <li>클라우드·사물 인터넷·인공지능·빅데이터가 융합되며 사회 전반을 바꾸고 있다.</li>
+              <li>의료·교육·금융·산업 등 거의 모든 분야가 디지털 기술과 결합해 효율성을 높이고 있다.</li>
+              <li>편리함과 함께 개인 정보 침해, 디지털 격차 같은 문제도 함께 커지고 있다.</li>
+              <li>어느 진로든 디지털 소양이 요구되며, 새로운 직업도 계속 생겨나고 있다.</li>
+            </ul>
+          `}
+        ],
+        summary:[
+          "클라우드·사물 인터넷·인공지능·빅데이터가 융합되며 의료·교육·금융 등 사회 전반이 바뀌고 있다",
+          "편리해지는 만큼 개인 정보·저작권 침해, 디지털 격차 같은 문제도 함께 커진다",
+          "사물 인터넷·AI·데이터 과학 같은 직접 분야뿐 아니라 모든 진로에 디지털 소양이 요구된다"
+        ],
+        concepts:[
+          {t:"디지털 기술의 종류", b:"데이터를 저장·공유하는 <b>클라우드</b>, 사물끼리 연결하는 <b>사물 인터넷</b>, 학습·추론하는 <b>인공지능</b>, 대규모 데이터를 다루는 <b>빅데이터</b> 기술이 서로 융합하며 사회를 바꾸고 있습니다."},
+          {t:"사회 전반의 변화", b:"의료(정밀 진단), 교육(맞춤형 학습), 금융(핀테크), 산업(스마트 팩토리) 등 거의 모든 분야가 디지털 기술과 결합해 효율성이 높아지고 있습니다."},
+          {t:"함께 따라오는 문제", b:"무분별한 데이터 수집으로 인한 개인 정보·저작권 침해, 기술을 잘 다루지 못하는 사람들이 소외되는 <b>디지털 격차</b> 문제도 함께 커지고 있어 균형 잡힌 시각이 필요합니다."},
+          {t:"디지털 기술과 진로", b:"사물 인터넷·인공지능·데이터 과학·보안·디자인 등 직접적인 관련 분야뿐 아니라, 어느 분야든 디지털 소양과 디지털 리터러시가 요구되는 시대입니다."},
+          {t:"새로 생기는 직업", b:"스마트 도시 전문가, 로봇 윤리학자, 블록체인 시스템 개발자처럼 기존에 없던 직업이 등장하는 한편, 반복적인 업무를 중심으로 한 직업은 자동화의 영향을 받을 수 있습니다."}
+        ],
+        quiz:[
+          {q:"디지털 기술 발전이 불러올 수 있는 사회 문제로 가장 알맞은 것은?", opts:["산업 생산성 저하","디지털 기술을 다루지 못하는 계층의 소외(디지털 격차)","정보 공유 속도의 저하","의료 서비스 품질 하락"], a:1, e:"디지털 기술이 보편화될수록 이를 활용하지 못하는 계층과의 격차가 사회 문제로 떠오릅니다."},
+          {q:"도시의 교통·에너지 데이터를 분석해 도시 문제를 해결하는 미래 직업은?", opts:["스마트 도시 전문가","디지털 큐레이터","블록체인 개발자","기계학습 엔지니어"], a:0, e:"스마트 도시 전문가는 사물 인터넷·인공지능 기술로 도시 데이터를 분석해 문제를 해결합니다."},
+          {q:"핀테크(FinTech)가 결합된 산업 분야는?", opts:["교육","금융","환경","문화·예술"], a:1, e:"핀테크는 금융(Finance)과 기술(Technology)의 합성어로, 디지털 기술을 접목한 금융 서비스를 뜻합니다."}
+        ]
+      },
+      {
+        id:"V-2", icon:"🛡️", title:"정보 공유와 정보 보안", sub:"공유해야 할 정보, 보호해야 할 정보, 보안 실천",
+        pages:[
+          {title:"나눌수록 좋은 정보, 지켜야 하는 정보", html:`
+            <p>스마트 기기와 네트워크가 발달하면서 누구나 손쉽게 정보를 나눌 수 있는 시대가 되었다. 지진 속보나 태풍 경로 같은 <b>재난 정보</b>, 버스 도착 안내 같은 <b>공공 정보</b>, 사이버 범죄 예방 정보처럼 널리 알려질수록 사회에 도움이 되는 정보가 있다.</p>
+            <p>반대로 함부로 퍼지면 피해로 이어지는 정보도 있다. 저작물, 영상 정보, 개인의 이름·번호·주소 같은 <b>개인 정보</b>, 금융 정보, 기업 비밀 정보, 군사 정보처럼 민감한 정보는 반드시 보호해야 한다.</p>
+          `},
+          {title:"정보를 올바르게 나누는 방법", html:`
+            <p>정보를 공유할 때는 공급자와 사용자 모두 지켜야 할 규칙이 있다. 저작물을 공유하는 사람은 <b>저작물 이용 허락 표시(CCL)</b>로 이용 조건을 미리 밝혀 두어야 한다. 개인 정보를 다루는 사람은 정보 주체의 동의를 얻은 목적과 범위 안에서만 사용해야 한다.</p>
+            <p>반대로 정보를 이용하는 사람도 이용 조건이나 동의 범위를 확인한 뒤, 그 안에서 합법적인 절차를 거쳐 정보를 활용해야 한다.</p>
+          `},
+          {title:"정보 보안을 지탱하는 세 기둥", html:`
+            <p><b>정보 보안</b>은 정보를 여러 위협으로부터 안전하게 지키는 절차와 도구를 말한다. 제대로 된 정보 보안이 이루어지려면 세 가지 요소가 함께 지켜져야 한다.</p>
+            <ul>
+              <li><b>기밀성</b> — 허락된 사람만 정보를 볼 수 있어야 한다.</li>
+              <li><b>무결성</b> — 정보가 함부로 수정되거나 손상되지 않고 신뢰할 수 있는 상태로 유지되어야 한다.</li>
+              <li><b>가용성</b> — 필요할 때는 언제든 정보에 접근할 수 있어야 한다.</li>
+            </ul>
+          `},
+          {title:"오늘부터 실천하는 정보 보안", html:`
+            <p>정보를 공급하는 입장에서는 데이터를 암호로 바꿔 두는 <b>데이터 암호화</b>와, 허락된 사람에게만 접근을 열어 주는 <b>접근 제어</b>로 정보를 지킬 수 있다.</p>
+            <p>정보를 사용하는 입장에서는 실천할 수 있는 습관이 여럿 있다. 출처가 불분명한 링크나 파일은 클릭하지 않고, 비밀번호에 다단계 인증을 함께 쓰며, 운영 체제와 백신 프로그램을 주기적으로 업데이트하고, 보안이 취약한 공용 와이파이에서는 금융 거래 같은 민감한 활동을 피하는 것이 대표적이다. 이런 작은 습관들이 쌓여 안전한 디지털 사회를 만든다.</p>
+          `},
+          {title:"이 절에서 확인할 것", html:`
+            <ul>
+              <li>재난·공공 정보는 널리 공유할수록 좋지만, 개인 정보·저작물 등은 반드시 보호해야 한다.</li>
+              <li>저작물은 CCL로, 개인 정보는 동의된 범위 안에서 공유해야 한다.</li>
+              <li>정보 보안은 기밀성·무결성·가용성을 모두 지켜야 완성된다.</li>
+              <li>암호화·접근 제어·다단계 인증·주기적 업데이트로 정보를 스스로 지킬 수 있다.</li>
+            </ul>
+          `}
+        ],
+        summary:[
+          "재난·공공 정보는 널리 공유할수록 좋지만, 개인 정보·저작물·금융 정보 등은 반드시 보호해야 한다",
+          "정보 보안은 기밀성(허가된 사람만 접근)·무결성(변조 방지)·가용성(필요할 때 접근)을 모두 지켜야 완성된다",
+          "저작물은 CCL로 이용 조건을 밝히고, 개인은 암호화·다단계 인증·백신 프로그램 설치로 스스로를 지킬 수 있다"
+        ],
+        concepts:[
+          {t:"공유해야 할 정보", b:"재난 정보, 업무 정보, 공공 정보(버스 도착 안내 등), 사이버 범죄 예방 정보처럼 널리 알려질수록 사회에 도움이 되는 정보입니다."},
+          {t:"보호해야 할 정보", b:"저작물, 영상 정보, <b>개인 정보</b>(이름·번호·주소 등), 금융 정보, 기업 비밀 정보, 군사 정보처럼 유출되면 피해로 이어지는 민감한 정보입니다."},
+          {t:"올바른 공유 방법", b:"저작물은 <b>저작물 이용 허락 표시(CCL)</b>로 이용 조건을 밝히고, 개인 정보는 정보 주체의 동의를 받은 목적과 범위 안에서만 공유해야 합니다."},
+          {t:"정보 보안의 3요소", b:"허락된 사람만 볼 수 있게 하는 <b>기밀성</b>, 정보가 함부로 바뀌지 않게 하는 <b>무결성</b>, 필요할 때 언제든 접근할 수 있게 하는 <b>가용성</b>을 지켜야 안전한 정보 보안입니다."},
+          {t:"실천할 수 있는 보안 습관", b:"공급자는 데이터 암호화·접근 제어로, 사용자는 출처 불명 링크 주의·다단계 인증·정기 업데이트·백신 프로그램 설치·공용 와이파이 주의로 정보를 지킬 수 있습니다."}
+        ],
+        quiz:[
+          {q:"보호해야 할 정보로 가장 알맞은 것은?", opts:["우리 동네 버스 도착 정보","공공 재난 문자","개인의 주민 등록 번호","지역 축제 안내문"], a:2, e:"주민 등록 번호 같은 개인 정보는 유출 시 피해가 크므로 반드시 보호해야 합니다."},
+          {q:"저작권자가 저작물의 이용 조건을 미리 표시해 자유 이용을 돕는 표시는?", opts:["DNS","CCL","IP 주소","방화벽"], a:1, e:"저작물 이용 허락 표시(CCL)는 저작권자가 정한 조건 안에서 저작물을 자유롭게 쓸 수 있게 해줍니다."},
+          {q:"정보가 승인되지 않은 사람에게 노출되지 않도록 지키는 정보 보안 요소는?", opts:["가용성","무결성","기밀성","확장성"], a:2, e:"기밀성은 정보가 허가된 사용자에게만 공개되도록 지키는 요소입니다."},
+          {q:"정보를 사용하는 입장에서 실천할 수 있는 보안 습관으로 가장 알맞은 것은?", opts:["출처가 불분명한 링크도 호기심에 눌러본다","비밀번호를 한 번 설정하면 계속 사용한다","백신 프로그램을 설치하고 주기적으로 업데이트한다","공용 와이파이에서도 금융 거래를 자유롭게 한다"], a:2, e:"백신 프로그램 설치와 주기적 업데이트는 대표적인 개인 보안 실천 방법입니다."}
+        ]
+      }
+    ]
+  }
+];
+
+/* ============ STATE ============ */
+const state = {
+  completed:new Set(),
+  checkedConcepts:new Set(),
+  bookPageIndex:0,
+  bookVisited:{},
+  currentUnit:null,
+  currentChapter:null,
+  view:"home", // home | chapter | quiz | summary | qa | allquiz
+  quizAnswers:{},
+  quizGraded:false,
+  allQuizAnswers:{},
+  allQuizGraded:false,
+  allQuizChapters:new Set(UNITS.flatMap(u=>u.chapters.map(c=>c.id)))
+};
+
+function findChapter(cid){
+  for(const u of UNITS){ for(const c of u.chapters){ if(c.id===cid) return {unit:u, chapter:c}; } }
+  return null;
+}
+function unitProgress(u){
+  const total=u.chapters.length;
+  const done=u.chapters.filter(c=>state.completed.has(c.id)).length;
+  return {done,total};
+}
+function overallProgress(){
+  let total=0,done=0;
+  UNITS.forEach(u=>{ total+=u.chapters.length; done+=u.chapters.filter(c=>state.completed.has(c.id)).length; });
+  return {done,total};
+}
+
+/* ============ RENDER: SIDEBAR ============ */
+function renderSidebar(){
+  const nav=document.getElementById("sidebarNav");
+  const summaryActive = state.view==='summary';
+  const allQuizActive = state.view==='allquiz';
+  nav.innerHTML = `
+    <div class="menu-row">
+      <button class="menu-all-btn secondary ${summaryActive?'active':''}" onclick="goSummary()" ${summaryActive?'aria-current="page"':''}>
+        <span aria-hidden="true">🔑</span> 한눈에 핵심 보기
+      </button>
+    </div>
+    <div class="menu-row" style="margin-top:6px;">
+      <button class="menu-all-btn secondary ${allQuizActive?'active':''}" onclick="goAllQuiz()" ${allQuizActive?'aria-current="page"':''}>
+        <span aria-hidden="true">🎯</span> 퀴즈 모아 풀기
+      </button>
+    </div>
+    <nav aria-label="단원별 챕터 목록" style="margin-top:14px;">
+    ` + UNITS.map(u=>{
+    const p=unitProgress(u);
+    const pct = p.total? Math.round(p.done/p.total*100):0;
+    return `
+    <div class="unit-section">
+      <div class="unit-section-head">
+        <div class="unit-badge" style="background:${u.accent}">${u.roman}</div>
+        <span class="unit-section-title">${u.title}</span>
+        <span class="unit-section-count">${p.done}/${p.total}</span>
+      </div>
+      <div class="unit-mini-track"><div class="unit-mini-fill" style="width:${pct}%;background:${u.accent}"></div></div>
+      <ul class="chapter-list">
+        ${u.chapters.map(c=>{
+          const isActive = state.currentChapter===c.id && (state.view==='chapter' || state.view==='quiz' || state.view==='qa');
+          const isDone = state.completed.has(c.id);
+          return `
+          <li class="chapter-item">
+            <button class="chapter-card ${isActive?'active':''}"
+              style="border-left-color:${isActive? u.accent : 'transparent'}; background:${isActive? u.accent+'2e' : '#fff'}"
+              onclick="selectChapter('${u.id}','${c.id}')" ${isActive?'aria-current="page"':''}>
+              <span class="chapter-dot ${isDone?'done':''}" aria-hidden="true"></span>
+              <span class="chapter-card-text">${c.title}</span>
+              ${isDone?'<span class="chapter-card-done">✓ 완료</span>':''}
+            </button>
+          </li>`;
+        }).join("")}
+      </ul>
+    </div>`;
+  }).join("") + `</nav>`;
+}
+
+/* ============ RENDER: TOPBAR CIRCUIT ============ */
+/* ============ RENDER: CONTENT ============ */
+function renderContent(){
+  const el=document.getElementById("content");
+  if(state.view==="home"){ renderHome(el); return; }
+  if(state.view==="summary"){ renderSummaryPage(el); return; }
+  if(state.view==="allquiz"){ renderAllQuiz(el); return; }
+  const found=findChapter(state.currentChapter);
+  if(!found){ renderHome(el); return; }
+  const {unit,chapter}=found;
+
+  if(state.view==="quiz"){ renderQuiz(el,unit,chapter); return; }
+  if(state.view==="qa"){ renderQaCards(el,unit,chapter); return; }
+
+  const hasBook = Array.isArray(chapter.pages) && chapter.pages.length>0;
+
+  const headRow = `
+    <div class="chapter-head-row">
+      <div>
+        <div class="crumb">${unit.roman}. ${unit.title}</div>
+        <h1 class="chapter-title serif">${chapter.title}</h1>
+        <p class="chapter-sub">${chapter.sub}</p>
+      </div>
+    </div>`;
+
+  const quizSession = `
+    <div class="quiz-session">
+      <div class="qs-head">
+        <span class="qs-icon" aria-hidden="true">🎯</span>
+        <div>
+          <div class="qs-title">퀴즈로 확인하기</div>
+          <div class="qs-sub">${chapter.quiz.length}문제로 이해도를 점검해 보세요.</div>
+        </div>
+      </div>
+      <button class="quiz-btn" onclick="startQuiz('${chapter.id}')">퀴즈 풀기 →</button>
+    </div>`;
+
+  if(hasBook){
+    const idx=Math.min(state.bookPageIndex, chapter.pages.length-1);
+    const page=chapter.pages[idx];
+    const isLast = idx===chapter.pages.length-1;
+
+    if(!state.bookVisited[chapter.id]) state.bookVisited[chapter.id]=new Set();
+    state.bookVisited[chapter.id].add(idx);
+    const viewedCount=state.bookVisited[chapter.id].size;
+    const allPagesViewed = viewedCount===chapter.pages.length;
+
+    const qaSession = (chapter.concepts && chapter.concepts.length) ? `
+    <div class="quiz-session qa-session">
+      <div class="qs-head">
+        <span class="qs-icon" aria-hidden="true">📝</span>
+        <div>
+          <div class="qs-title">Q&amp;A로 개념 점검</div>
+          <div class="qs-sub">짧은 질문과 답으로 핵심 개념을 하나씩 확인해 보세요.</div>
+        </div>
+      </div>
+      <button class="quiz-btn" onclick="goQa('${chapter.id}')">Q&amp;A 보기 →</button>
+    </div>` : ``;
+
+    const readingHint = !allPagesViewed ? `
+    <div class="reading-hint">📖 지금까지 ${viewedCount}/${chapter.pages.length}페이지를 읽었어요 — 모든 페이지를 읽으면 퀴즈가 열려요.</div>` : ``;
+
+    el.innerHTML = `
+      ${headRow}
+      <div class="book-reader">
+        <div class="book-page" style="--accent:${unit.accent};--accent-strong:${unit.accentStrong}">
+          <div class="bp-kicker">${unit.roman}. ${unit.title} · ${chapter.title}</div>
+          <h2 class="bp-title">${page.title}</h2>
+          <div class="bp-body">${page.html}</div>
+        </div>
+        <div class="book-nav">
+          <button class="bp-btn" onclick="bookPrev()" ${idx===0?'disabled':''}>← 이전 페이지</button>
+          <span class="bp-indicator">${idx+1} / ${chapter.pages.length}</span>
+          <button class="bp-btn" onclick="bookNext()" ${isLast?'disabled':''}>다음 페이지 →</button>
+        </div>
+        <div class="bp-dots" role="tablist" aria-label="페이지 이동">
+          ${chapter.pages.map((_,i)=>`<button class="bp-dot ${i===idx?'current':''}" role="tab" aria-selected="${i===idx}" aria-label="${i+1}페이지" onclick="bookGoTo(${i})"></button>`).join("")}
+        </div>
+      </div>
+      ${qaSession}
+      ${allPagesViewed? quizSession : readingHint}
+    `;
+    return;
+  }
+
+  const total=chapter.concepts.length;
+  const doneCount=chapter.concepts.filter((_,i)=>state.checkedConcepts.has(`${chapter.id}-c${i}`)).length;
+  const allDone= total>0 && doneCount===total;
+  el.innerHTML = `
+    ${headRow}
+    ${conceptCardsHtml(chapter)}
+    ${quizSession}
+  `;
+}
+
+function conceptCardsHtml(chapter){
+  const total=chapter.concepts.length;
+  const doneCount=chapter.concepts.filter((_,i)=>state.checkedConcepts.has(`${chapter.id}-c${i}`)).length;
+  const allDone= total>0 && doneCount===total;
+  return `
+    <div class="complete-row">
+      <span class="complete-toggle ${allDone?'on':''}" id="concept-progress">
+        ${allDone? `✓ 개념 ${total}/${total} 모두 확인 완료` : `○ ${doneCount}/${total} 개념 확인`}
+      </span>
+    </div>
+    ${chapter.concepts.map((c,i)=>{
+      const cid=`${chapter.id}-c${i}`;
+      const checked=state.checkedConcepts.has(cid);
+      return `
+      <details class="card" ${i===0?'open':''}>
+        <summary>
+          <span class="qa-badge q" aria-hidden="true">Q</span>
+          <span class="card-q-text">${c.t}</span>
+          <button type="button" id="qcheck-${cid}" class="qa-check ${checked?'checked':''}" aria-pressed="${checked}" aria-label="이 개념 확인 완료로 표시" onclick="event.stopPropagation(); toggleConceptCheck('${cid}','${chapter.id}')">${checked?'✓':''}</button>
+        </summary>
+        <div class="card-body"><span class="qa-badge a" aria-hidden="true">A</span><span>${c.b}</span></div>
+      </details>`;
+    }).join("")}
+  `;
+}
+
+function renderQaCards(el,unit,chapter){
+  el.innerHTML = `
+    <div class="crumb">${unit.roman}. ${unit.title} · ${chapter.title}</div>
+    <h1 class="chapter-title serif">Q&amp;A로 개념 점검</h1>
+    <p class="chapter-sub">짧은 질문과 답으로 핵심 개념을 하나씩 확인해 보세요.</p>
+    <button class="summary-link-btn" onclick="backToChapter()"><span aria-hidden="true">←</span> 본문(책)으로 돌아가기</button>
+    ${conceptCardsHtml(chapter)}
+  `;
+}
+
+/* -- 홈: 카드 캐러셀 -- */
+function chapterStatus(chapter){
+  if(state.completed.has(chapter.id)) return "done";
+  const hasBook = Array.isArray(chapter.pages) && chapter.pages.length>0;
+  if(hasBook){
+    const visited=state.bookVisited[chapter.id];
+    if(visited && visited.size>0) return "progress";
+  } else {
+    const anyChecked=chapter.concepts.some((_,i)=>state.checkedConcepts.has(`${chapter.id}-c${i}`));
+    if(anyChecked) return "progress";
+  }
+  return "todo";
+}
+function renderHome(el){
+  el.innerHTML = `
+    <p class="home-lead">원하는 단원을 선택하여 학습해 보세요.</p>
+
+    <div class="unit-grid">
+      ${UNITS.map(u=>{
+        const p=unitProgress(u);
+        const upct=p.total? Math.round(p.done/p.total*100):0;
+        const chapters=u.chapters;
+        return `
+        <div class="unit-card" style="--accent:${u.accent}">
+          <div class="uh">
+            <div class="roman" style="background:${u.accent}">${u.roman}</div>
+            <div class="ut">${u.title}</div>
+          </div>
+          <div class="ud">${u.desc}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${upct}%;background:${u.accent}"></div></div>
+          <div class="pct">${p.done}/${p.total} 챕터 완료</div>
+          <div class="unit-card-chapters">
+            ${chapters.map(c=>{
+              const status=chapterStatus(c);
+              const mark = status==="done"? "✓" : status==="progress"? "●" : "";
+              return `<button class="ucc-btn" onclick="selectChapter('${u.id}','${c.id}')">
+                <span class="ucc-title">${c.title}</span>
+                <span class="ucc-mark ${status}">${mark}</span>
+              </button>`;
+            }).join("")}
+          </div>
+        </div>`;
+      }).join("")}
+    </div>
+  `;
+}
+
+/* -- 한눈에 핵심 보기 코너 -- */
+function renderSummaryPage(el){
+  el.innerHTML = `
+    <div class="home-hero">
+      <h1 class="serif">한눈에 핵심 보기</h1>
+      <p>각 챕터 본문 내용을 3줄 안팎으로 압축했어요.<br>스스로 아는지 점검해 보고, 자세히 다시 보고 싶으면 "본문 보기"를 눌러 본문 페이지로 이동하세요.</p>
+    </div>
+    ${UNITS.map(u=>`
+      <div class="summary-page-section">
+        <div class="summary-page-head">
+          <div class="roman" style="background:${u.accent}">${u.roman}</div>
+          <div class="title">${u.title}</div>
+        </div>
+        <div class="summary-card-row">
+          ${u.chapters.map(c=>`
+            <div class="summary-page-card" id="summary-${c.id}" style="background:${u.accent}1a;border-left:5px solid ${u.accent}">
+              <div class="spc-head">
+                <span class="spc-icon" style="background:${u.accent}4d" aria-hidden="true">${c.icon}</span>
+                <span class="spc-title">${c.title}</span>
+                <button class="spc-go" onclick="selectChapter('${u.id}','${c.id}')">본문 보기 →</button>
+              </div>
+              <ul>${(c.summary||[]).map(s=>`<li>${s}</li>`).join("")}</ul>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `).join("")}
+  `;
+}
+
+/* ============ RENDER: QUIZ ============ */
+function renderQuiz(el,unit,chapter){
+  el.innerHTML = `
+    <div class="crumb">${unit.roman}. ${unit.title} · ${chapter.title}</div>
+    <h1 class="chapter-title serif">퀴즈</h1>
+    <p class="chapter-sub">정답을 고른 뒤 채점하기를 눌러보세요.</p>
+    ${chapter.quiz.map((q,qi)=>`
+      <div class="quiz-q" id="q-${qi}" role="radiogroup" aria-labelledby="qt-${qi}">
+        <div class="qn">Q${qi+1}</div>
+        <div class="qt" id="qt-${qi}">${q.q}</div>
+        ${q.opts.map((o,oi)=>`
+          <label class="opt" id="opt-${qi}-${oi}">
+            <input type="radio" name="q${qi}" value="${oi}" onchange="pickAnswer(${qi},${oi})" ${state.quizGraded?'disabled':''} ${state.quizAnswers[qi]===oi?'checked':''}/>
+            ${o}
+          </label>
+        `).join("")}
+        <div class="explain" id="explain-${qi}">💡 ${q.e}</div>
+      </div>
+    `).join("")}
+    <div class="quiz-actions">
+      <button class="grade-btn" onclick="gradeQuiz('${chapter.id}')">채점하기</button>
+      <span class="score-badge" id="scoreBadge" aria-live="polite"></span>
+      <button class="complete-toggle" onclick="selectChapter('${unit.id}','${chapter.id}')">← 개념 노트로 돌아가기</button>
+    </div>
+  `;
+  if(state.quizGraded) applyGradeStyles(chapter);
+}
+
+function pickAnswer(qi,oi){ state.quizAnswers[qi]=oi; }
+
+function gradeQuiz(cid){
+  const {chapter}=findChapter(cid);
+  state.quizGraded=true;
+  let score=0;
+  chapter.quiz.forEach((q,qi)=>{ if(state.quizAnswers[qi]===q.a) score++; });
+  document.getElementById("scoreBadge").textContent = `${score} / ${chapter.quiz.length} 정답`;
+  document.getElementById("scoreBadge").classList.add("show");
+  applyGradeStyles(chapter);
+  if(score===chapter.quiz.length){ state.completed.add(chapter.id); renderSidebar(); }
+}
+
+function applyGradeStyles(chapter){
+  chapter.quiz.forEach((q,qi)=>{
+    q.opts.forEach((o,oi)=>{
+      const box=document.getElementById(`opt-${qi}-${oi}`);
+      if(!box) return;
+      box.classList.remove("correct","wrong");
+      if(oi===q.a) box.classList.add("correct");
+      else if(state.quizAnswers[qi]===oi) box.classList.add("wrong");
+      box.querySelector("input").disabled=true;
+    });
+    document.getElementById(`explain-${qi}`).classList.add("show");
+  });
+}
+
+/* ============ RENDER: 퀴즈 모아 풀기 (전체 단원 통합 퀴즈) ============ */
+function buildAllQuizItems(){
+  const items=[];
+  UNITS.forEach(u=>{
+    u.chapters.forEach(c=>{
+      if(!state.allQuizChapters.has(c.id)) return;
+      c.quiz.forEach((q,qi)=>items.push({unit:u, chapter:c, srcIndex:qi, ...q}));
+    });
+  });
+  return items;
+}
+
+function renderAllQuiz(el){
+  const items=buildAllQuizItems();
+  const filterRow = `
+    <div class="unit-filter-row">
+      <div class="unit-filter-actions">
+        <button class="unit-filter-btn" onclick="setAllQuizChapters(true)">전체 선택</button>
+        <button class="unit-filter-btn" onclick="setAllQuizChapters(false)">전체 해제</button>
+      </div>
+      <div class="chapter-filter-chips">
+        ${UNITS.map(u=>u.chapters.map(c=>{
+          const checked=state.allQuizChapters.has(c.id);
+          return `<label class="unit-check-chip ${checked?'checked':''}" style="border-color:${u.accent}">
+            <input type="checkbox" ${checked?'checked':''} onchange="toggleAllQuizChapter('${c.id}')" />
+            <span class="ucc-dot" style="background:${u.accent}">${u.roman}</span> ${c.title}
+          </label>`;
+        }).join("")).join("")}
+      </div>
+    </div>`;
+
+  if(items.length===0){
+    el.innerHTML = `
+      <div class="crumb">총 0문제</div>
+      <h1 class="chapter-title serif">퀴즈 모아 풀기</h1>
+      <p class="chapter-sub">아래에서 챕터를 하나 이상 선택하면 문제가 나타나요.</p>
+      ${filterRow}
+      <div class="reading-hint">선택된 챕터가 없어요. 위에서 챕터를 체크해 보세요.</div>
+    `;
+    return;
+  }
+
+  el.innerHTML = `
+    <div class="crumb">총 ${items.length}문제</div>
+    <h1 class="chapter-title serif">퀴즈 모아 풀기</h1>
+    <p class="chapter-sub">10개 챕터 문제를 한 번에 모았어요. 끝까지 풀고 채점해서 전체 이해도를 점검해 보세요.</p>
+    ${filterRow}
+    ${items.map((it,gi)=>`
+      <div class="quiz-q" id="aq-${gi}" role="radiogroup" aria-labelledby="aqt-${gi}">
+        <div class="qn" style="color:${it.unit.accentStrong}">${it.unit.roman}. ${it.chapter.title} · Q${gi+1}</div>
+        <div class="qt" id="aqt-${gi}">${it.q}</div>
+        ${it.opts.map((o,oi)=>`
+          <label class="opt" id="aopt-${gi}-${oi}">
+            <input type="radio" name="aq${gi}" value="${oi}" onchange="pickAllQuizAnswer(${gi},${oi})" ${state.allQuizGraded?'disabled':''} ${state.allQuizAnswers[gi]===oi?'checked':''}/>
+            ${o}
+          </label>
+        `).join("")}
+        <div class="explain" id="aexplain-${gi}">💡 ${it.e}</div>
+      </div>
+    `).join("")}
+    <div class="quiz-actions">
+      <button class="grade-btn" onclick="gradeAllQuiz()">채점하기</button>
+      <span class="score-badge" id="allScoreBadge" aria-live="polite"></span>
+      <button class="complete-toggle" onclick="goSummary()">← 한눈에 핵심 보기로 돌아가기</button>
+    </div>
+  `;
+  if(state.allQuizGraded) applyAllGradeStyles(items);
+}
+
+function toggleAllQuizChapter(cid){
+  if(state.allQuizChapters.has(cid)) state.allQuizChapters.delete(cid);
+  else state.allQuizChapters.add(cid);
+  state.allQuizAnswers={}; state.allQuizGraded=false;
+  renderContent();
+}
+function setAllQuizChapters(all){
+  state.allQuizChapters = all ? new Set(UNITS.flatMap(u=>u.chapters.map(c=>c.id))) : new Set();
+  state.allQuizAnswers={}; state.allQuizGraded=false;
+  renderContent();
+}
+
+function pickAllQuizAnswer(gi,oi){ state.allQuizAnswers[gi]=oi; }
+
+function gradeAllQuiz(){
+  const items=buildAllQuizItems();
+  state.allQuizGraded=true;
+  let score=0;
+  items.forEach((it,gi)=>{ if(state.allQuizAnswers[gi]===it.a) score++; });
+  document.getElementById("allScoreBadge").textContent = `${score} / ${items.length} 정답`;
+  document.getElementById("allScoreBadge").classList.add("show");
+  applyAllGradeStyles(items);
+}
+
+function applyAllGradeStyles(items){
+  items.forEach((it,gi)=>{
+    it.opts.forEach((o,oi)=>{
+      const box=document.getElementById(`aopt-${gi}-${oi}`);
+      if(!box) return;
+      box.classList.remove("correct","wrong");
+      if(oi===it.a) box.classList.add("correct");
+      else if(state.allQuizAnswers[gi]===oi) box.classList.add("wrong");
+      box.querySelector("input").disabled=true;
+    });
+    document.getElementById(`aexplain-${gi}`).classList.add("show");
+  });
+}
+
+/* ============ ACTIONS ============ */
+function goHome(){ state.view="home"; state.currentChapter=null; state.quizGraded=false; state.quizAnswers={}; refresh(); closeMobileNav(); focusMain(); }
+function goSummary(highlightId){
+  state.view="summary"; state.quizGraded=false; state.quizAnswers={};
+  refresh(); closeMobileNav(); focusMain();
+  if(highlightId){
+    setTimeout(()=>{
+      const card=document.getElementById(`summary-${highlightId}`);
+      if(card){
+        card.scrollIntoView({block:"center", behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? "auto":"smooth"});
+        card.style.boxShadow="0 0 0 3px var(--blue-strong)";
+        setTimeout(()=>{ card.style.boxShadow=""; }, 1400);
+      }
+    }, 30);
+  }
+}
+function selectChapter(uid,cid){
+  state.currentUnit=uid; state.currentChapter=cid; state.view="chapter";
+  state.quizGraded=false; state.quizAnswers={}; state.bookPageIndex=0;
+  refresh(); closeMobileNav(); focusMain();
+}
+function startQuiz(cid){ state.view="quiz"; state.quizGraded=false; state.quizAnswers={}; refresh(); focusMain(); }
+function goQa(cid){ state.view="qa"; refresh(); focusMain(); }
+function backToChapter(){ state.view="chapter"; refresh(); focusMain(); }
+function goAllQuiz(){
+  state.view="allquiz"; state.allQuizGraded=false; state.allQuizAnswers={};
+  refresh(); closeMobileNav(); focusMain();
+}
+function bookGoTo(idx){ state.bookPageIndex=idx; renderContent(); focusMain(); }
+function bookNext(){ state.bookPageIndex++; renderContent(); focusMain(); }
+function bookPrev(){ state.bookPageIndex--; renderContent(); focusMain(); }
+document.addEventListener("keydown",(e)=>{
+  if(state.view!=="chapter") return;
+  const found=findChapter(state.currentChapter);
+  if(!found || !found.chapter.pages) return;
+  if(e.target.tagName==="INPUT") return;
+  if(e.key==="ArrowRight" && state.bookPageIndex < found.chapter.pages.length-1) bookNext();
+  if(e.key==="ArrowLeft" && state.bookPageIndex > 0) bookPrev();
+});
+function toggleConceptCheck(cid, chapterId){
+  if(state.checkedConcepts.has(cid)) state.checkedConcepts.delete(cid); else state.checkedConcepts.add(cid);
+
+  const {chapter}=findChapter(chapterId);
+  const total=chapter.concepts.length;
+  const doneCount=chapter.concepts.filter((_,i)=>state.checkedConcepts.has(`${chapterId}-c${i}`)).length;
+  if(total>0 && doneCount===total) state.completed.add(chapterId); else state.completed.delete(chapterId);
+
+  // update just the sidebar/progress UI, without re-rendering the content area
+  // (keeps other expanded Q/A cards open instead of collapsing them)
+  renderSidebar();
+
+  const btn=document.getElementById(`qcheck-${cid}`);
+  if(btn){
+    const isChecked=state.checkedConcepts.has(cid);
+    btn.setAttribute("aria-pressed", isChecked?"true":"false");
+    btn.classList.toggle("checked", isChecked);
+    btn.textContent = isChecked? "✓" : "";
+  }
+  const prog=document.getElementById("concept-progress");
+  if(prog){
+    const allDone= total>0 && doneCount===total;
+    prog.classList.toggle("on", allDone);
+    prog.textContent = allDone? `✓ 개념 ${total}/${total} 모두 확인 완료` : `○ ${doneCount}/${total} 개념 확인`;
+  }
+}
+function refresh(){ renderSidebar(); renderContent(); }
+function focusMain(){ const m=document.getElementById("content"); if(m) m.focus({preventScroll:true}); }
+
+/* ============ SEARCH ============ */
+function buildSearchIndex(){
+  const idx=[];
+  UNITS.forEach(u=>u.chapters.forEach(c=>{
+    c.concepts.forEach(cn=>{
+      idx.push({unitId:u.id, chapterId:c.id, chapterTitle:`${u.roman}. ${c.title}`, title:cn.t, body:cn.b.replace(/<[^>]+>/g,"")});
+    });
+    if(c.summary){
+      idx.push({unitId:u.id, chapterId:c.id, chapterTitle:`${u.roman}. ${c.title}`, title:"한눈에 핵심 보기", body:c.summary.join(" ")});
+    }
+  }));
+  return idx;
+}
+const SEARCH_INDEX=buildSearchIndex();
+
+function runSearch(q){
+  const box=document.getElementById("searchResults");
+  if(!q || q.trim().length<1){ box.style.display="none"; box.innerHTML=""; return; }
+  const query=q.trim().toLowerCase();
+  const hits=SEARCH_INDEX.filter(it=> it.title.toLowerCase().includes(query) || it.body.toLowerCase().includes(query)).slice(0,8);
+  if(hits.length===0){ box.innerHTML=`<div class="search-result-item">검색 결과가 없어요.</div>`; box.style.display="block"; return; }
+  box.innerHTML = hits.map(h=>`
+    <div class="search-result-item">
+      <span class="tag">${h.chapterTitle}</span>
+      <b>${h.title}</b>
+      ${h.body.slice(0,60)}...
+      <button onclick="jumpToSearch('${h.unitId}','${h.chapterId}')">이 챕터로 이동 →</button>
+    </div>
+  `).join("");
+  box.style.display="block";
+}
+function jumpToSearch(uid,cid){
+  document.getElementById("searchInput").value="";
+  document.getElementById("searchResults").style.display="none";
+  selectChapter(uid,cid);
+}
+document.addEventListener("click",(e)=>{
+  const wrap=document.querySelector(".search-wrap");
+  if(wrap && !wrap.contains(e.target)) document.getElementById("searchResults").style.display="none";
+});
+
+/* ============ SIDEBAR TOGGLE (mobile drawer / desktop collapse) ============ */
+function closeMobileNav(){
+  if(window.innerWidth<=900){
+    document.getElementById("sidebar").classList.remove("open");
+    document.getElementById("scrim").classList.remove("show");
+    document.getElementById("hamburgerBtn").setAttribute("aria-expanded","false");
+  }
+}
+function toggleSidebar(){
+  const btn=document.getElementById("hamburgerBtn");
+  if(window.innerWidth<=900){
+    const sb=document.getElementById("sidebar");
+    const isOpen=sb.classList.toggle("open");
+    document.getElementById("scrim").classList.toggle("show",isOpen);
+    btn.setAttribute("aria-expanded", isOpen? "true":"false");
+  } else {
+    const shell=document.querySelector(".shell");
+    const collapsed=shell.classList.toggle("sidebar-collapsed");
+    btn.setAttribute("aria-expanded", collapsed? "false":"true");
+  }
+}
+document.getElementById("hamburgerBtn").addEventListener("click", toggleSidebar);
+document.getElementById("scrim").addEventListener("click", closeMobileNav);
+document.addEventListener("input",(e)=>{ if(e.target && e.target.id==="searchInput") runSearch(e.target.value); });
+
+/* ============ INIT ============ */
+refresh();
+</script>
+</body>
+</html>
